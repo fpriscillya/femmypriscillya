@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>doremi · lire les notes à voix haute</title>
+  <meta name="description" content="doremi : jeu pour apprendre à lire les notes à voix haute en clé de sol et en clé de fa, avec les noms français Do, Ré, Mi, Fa, Sol, La, Si.">
+  <meta name="theme-color" content="#18100d">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <div class="brand-row">
+        <button id="btn-home" class="icon-btn" type="button" aria-label="Retour aux niveaux" title="Retour aux niveaux" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <a class="brand" href="./" aria-label="doremi, accueil">
+          <img class="brand-logo" src="icon.svg" alt="" width="40" height="40">
+          <span class="brand-name"><span class="c-do">do</span><span class="c-re">re</span><span class="c-mi">mi</span></span>
+        </a>
+      </div>
+      <div class="header-controls">
+        <button id="btn-voice" class="icon-btn toggle" type="button" aria-pressed="true" aria-label="Répondre à la voix" title="Répondre à la voix">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="11" rx="3"/>
+            <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
+            <path class="slash" d="M4 4l16 16"/>
+          </svg>
+        </button>
+        <button id="btn-sound" class="icon-btn toggle" type="button" aria-pressed="true" aria-label="Son des notes" title="Son des notes">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h3.5l5 4v-13l-5 4z"/>
+            <path class="waves" d="M16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>
+            <path class="slash" d="M4 4l16 16"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Accueil -->
+    <section id="screen-home" class="screen">
+      <div class="hero card">
+        <div>
+          <h1 class="hero-title">Lis les notes à voix haute</h1>
+          <p class="hero-text">Une note apparaît sur la portée : dis son nom (do, ré, mi, fa, sol, la, si). Clé de sol, clé de fa, puis les deux.</p>
+        </div>
+      </div>
+
+      <p id="voice-notice" class="voice-notice"></p>
+
+      <div id="level-grid" class="level-sections"></div>
+
+      <details class="tip-card card">
+        <summary>
+          <span class="tip-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>
+          </span>
+          Astuce : le miroir du Do central
+        </summary>
+        <p>Le <strong>Do central</strong> se trouve sur une ligne supplémentaire, entre la portée de clé de sol et celle de clé de fa. Les notes situées à la même distance du Do se répondent en miroir :</p>
+        <p class="mirror-pairs"><span>Do &harr; Do</span><span>Ré &harr; Si</span><span>Mi &harr; La</span><span>Fa &harr; Sol</span></p>
+        <table class="mirror-table">
+          <thead>
+            <tr><th></th><th>Clé de sol<br><small>du bas vers le haut</small></th><th>Clé de fa<br><small>du haut vers le bas</small></th></tr>
+          </thead>
+          <tbody>
+            <tr><th>Lignes</th><td>Mi Sol Si Ré Fa</td><td>La Fa Ré Si Sol</td></tr>
+            <tr><th>Interlignes</th><td>Fa La Do Mi</td><td>Sol Mi Do La</td></tr>
+          </tbody>
+        </table>
+        <p>Repères : la clé de sol s’enroule autour de la 2<sup>e</sup> ligne (Sol). Les deux points de la clé de fa entourent la 4<sup>e</sup> ligne (Fa).</p>
+      </details>
+
+      <button id="btn-reset" class="text-btn" type="button">Réinitialiser la progression</button>
+    </section>
+
+    <!-- Jeu -->
+    <section id="screen-game" class="screen" hidden>
+      <div class="game-top">
+        <div>
+          <p id="game-group" class="eyebrow"></p>
+          <h2 id="game-title" class="game-title"></h2>
+        </div>
+        <div class="stats">
+          <span id="stat-progress" class="stat"></span>
+          <span id="stat-score" class="stat"></span>
+          <span id="stat-timer" class="stat stat-timer" hidden></span>
+        </div>
+      </div>
+
+      <div class="progress-bar" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div>
+
+      <p id="game-tip" class="game-tip"></p>
+
+      <div class="staff-wrap card">
+        <svg id="staff" class="staff" role="img" aria-label="Portée avec une note à lire"></svg>
+      </div>
+
+      <div id="voice-bar" class="voice-bar">
+        <button id="mic-status" class="mic-status" type="button" data-state="off" title="Relancer le micro">
+          <span class="mic-dot" aria-hidden="true"></span><span id="mic-status-text">Micro coupé</span>
+        </button>
+        <span id="heard" class="heard"></span>
+      </div>
+
+      <p id="feedback" class="feedback" aria-live="polite">&nbsp;</p>
+
+      <div id="answers" class="answers" role="group" aria-label="Choisis le nom de la note"></div>
+
+      <div class="game-actions">
+        <button id="btn-hint" class="chunky-btn secondary small" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>
+          Indice
+        </button>
+        <span id="kbd-hint" class="kbd-hint">Clavier : touches 1 à 7, I pour l’indice</span>
+      </div>
+    </section>
+
+    <!-- Résultat -->
+    <section id="screen-result" class="screen" hidden>
+      <div class="result-card card">
+        <p id="result-group" class="eyebrow"></p>
+        <h2 id="result-title" class="result-title"></h2>
+        <p id="result-stars" class="result-stars" aria-hidden="true"></p>
+        <p id="result-score" class="result-score"></p>
+        <p id="result-message" class="result-message"></p>
+        <div id="result-missed" class="result-missed"></div>
+        <div class="result-actions">
+          <button id="btn-next" class="chunky-btn primary" type="button">Niveau suivant</button>
+          <button id="btn-retry" class="chunky-btn secondary" type="button">Rejouer</button>
+          <button id="btn-menu" class="chunky-btn secondary" type="button">Tous les niveaux</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
