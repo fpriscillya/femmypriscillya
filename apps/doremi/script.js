@@ -168,19 +168,31 @@
       .trim().split(' ').filter(Boolean);
   }
 
-  // Premier nom de note trouvé à partir du mot "from" ; teste aussi deux
-  // mots collés ("l a" -> "la", "d eau" -> "deau"). Renvoie -1 sinon.
-  function findNote(tokens, from) {
-    for (let i = from; i < tokens.length; i++) {
-      if (WORD_TO_NOTE.has(tokens[i])) return WORD_TO_NOTE.get(tokens[i]);
-      const pair = tokens[i] + (tokens[i + 1] || '');
-      if (i + 1 < tokens.length && WORD_TO_NOTE.has(pair)) return WORD_TO_NOTE.get(pair);
-    }
+  // Petits mots d'hésitation ignorés avant ou après le nom de la note
+  const FILLERS = new Set(['euh', 'heu', 'hum', 'hmm', 'mmh', 'bah', 'ben', 'ah', 'oh']);
+
+  // Mode « mot isolé » : on accepte uniquement un nom de note dit seul.
+  // Un ou deux jetons au plus (deux pour « l'a » -> « la », « d'eau » -> « deau »).
+  // Toute phrase (« c'est un sol ») est refusée. Renvoie l'index de la note, ou -1.
+  function matchIsolated(tokens) {
+    const words = tokens.filter((t) => !FILLERS.has(t));
+    if (words.length === 1 && WORD_TO_NOTE.has(words[0])) return WORD_TO_NOTE.get(words[0]);
+    if (words.length === 2 && WORD_TO_NOTE.has(words[0] + words[1])) return WORD_TO_NOTE.get(words[0] + words[1]);
     return -1;
   }
 
+  const countWords = (tokens) => tokens.filter((t) => !FILLERS.has(t)).length;
+
+  // Biais de reconnaissance vers les noms de notes (Chrome récent, expérimental).
+  // Sans effet ailleurs ; si le moteur le refuse, on continue sans.
+  const PhraseCtor = window.SpeechRecognitionPhrase || null;
+  const NOTE_PHRASES = ['do', 'ré', 'mi', 'fa', 'sol', 'la', 'si'];
+  const PHRASE_BOOST = 5;
+
   const voice = {
     rec: null, running: false, wanted: false, errored: false,
+    usePhrases: true,  // passe à false si le moteur refuse le biais
+    recreate: false,   // recréer le moteur au prochain redémarrage
     consumed: [],      // nombre de mots déjà traités, par segment de résultat
     watchdog: null, restartId: null
   };
@@ -190,12 +202,13 @@
     dom.micStatusText.textContent = text;
   }
 
-  function showHeard(text, unknown) {
+  // reason : undefined (entendu), 'unknown' (pas une note), 'sentence' (plusieurs mots)
+  function showHeard(text, reason) {
     const clean = text.trim();
-    dom.heard.classList.toggle('unknown', !!unknown);
-    dom.heard.textContent = clean
-      ? `Entendu : « ${clean} »${unknown ? ', ce n’est pas un nom de note' : ''}`
-      : '';
+    const suffix = reason === 'sentence' ? ' : dis seulement le nom de la note'
+      : reason === 'unknown' ? ' : ce n’est pas un nom de note' : '';
+    dom.heard.classList.toggle('unknown', !!reason);
+    dom.heard.textContent = clean ? `Entendu : « ${clean} »${suffix}` : '';
   }
 
   function handleVoiceResult(e) {
@@ -204,7 +217,10 @@
       const text = res[0].transcript;
       const tokens = tokenize(text);
       const from = Math.min(voice.consumed[r] || 0, tokens.length);
-      if (tokens.length > from) showHeard(text);
+      // Seuls les mots dits depuis la dernière réponse comptent
+      const fresh = tokens.slice(from);
+      const shown = from === 0 ? text : fresh.join(' ');
+      if (fresh.length) showHeard(shown);
 
       // Pendant l'affichage de la correction, on ignore ce qui est dit
       if (currentScreen !== 'game' || game.locked) {
@@ -212,18 +228,20 @@
         continue;
       }
 
-      let note = findNote(tokens, from);
-      if (note < 0 && res.isFinal) {
-        for (let a = 1; a < res.length && note < 0; a++) note = findNote(tokenize(res[a].transcript), 0);
+      let note = matchIsolated(fresh);
+      // Le moteur propose parfois le bon mot en 2e ou 3e choix
+      if (note < 0 && res.isFinal && from === 0) {
+        for (let a = 1; a < res.length && note < 0; a++) note = matchIsolated(tokenize(res[a].transcript));
       }
 
       if (note >= 0) {
         voice.consumed[r] = tokens.length;
         answer(note);
-      } else if (res.isFinal && tokens.length > from) {
+      } else if (res.isFinal && fresh.length) {
         voice.consumed[r] = tokens.length;
-        showHeard(text, true);
+        showHeard(shown, countWords(fresh) > 2 ? 'sentence' : 'unknown');
       }
+      // Résultat provisoire sans note : on attend la suite
     }
   }
 
@@ -232,7 +250,12 @@
     rec.lang = 'fr-FR';
     rec.continuous = true;
     rec.interimResults = true;   // réponse plus rapide, sans attendre la fin de phrase
-    rec.maxAlternatives = 3;
+    rec.maxAlternatives = 5;     // plus de chances d'avoir le nom de note parmi les choix
+
+    if (voice.usePhrases && PhraseCtor && 'phrases' in rec) {
+      try { rec.phrases = NOTE_PHRASES.map((w) => new PhraseCtor(w, PHRASE_BOOST)); }
+      catch (err) { voice.usePhrases = false; }
+    }
 
     // Les gestionnaires ignorent un ancien moteur remplacé par un nouveau
     const current = () => rec === voice.rec;
@@ -245,6 +268,12 @@
     rec.onresult = (e) => { if (current()) handleVoiceResult(e); };
     rec.onerror = (e) => {
       if (!current()) return;
+      if (e.error === 'phrases-not-supported') {
+        // Le moteur n'accepte pas le biais : on le recrée sans, au redémarrage
+        voice.usePhrases = false;
+        voice.recreate = true;
+        return;
+      }
       const fatal = {
         'not-allowed': 'Micro refusé. Autorise le micro pour ce site, puis touche ici.',
         'service-not-allowed': 'Reconnaissance vocale bloquée par le navigateur. Réponds avec les boutons.',
@@ -263,6 +292,10 @@
     rec.onend = () => {
       if (!current()) return;
       voice.running = false;
+      if (voice.recreate) {
+        voice.recreate = false;
+        voice.rec = null;
+      }
       if (voice.wanted) {
         // Le navigateur coupe l'écoute après un silence : on relance
         voice.restartId = setTimeout(startRecognition, 250);

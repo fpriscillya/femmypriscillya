@@ -33,9 +33,15 @@ La progression est enregistrée dans le navigateur (localStorage).
   En ouvrant `index.html` directement depuis le disque, le micro peut être refusé.
 - Chrome envoie le son à un service en ligne de Google pour la reconnaissance :
   une connexion Internet est nécessaire.
-- Les homophones fréquents sont acceptés (« mie », « scie », « saule », « raie »…) :
-  liste `VOICE_WORDS` dans `script.js`. Ce que le micro a compris s'affiche sous la portée,
-  ce qui aide à compléter la liste si un mot revient souvent.
+- Mode « mot isolé » : seule une réponse d'un mot est acceptée (do, ré, mi, fa, sol, la, si).
+  Une phrase comme « c'est un sol » est refusée avec le message « dis seulement le nom de la note ».
+  Les hésitations (« euh », « hum »…) sont ignorées.
+- Le navigateur ne permet pas de limiter son vocabulaire (les « grammaires » de l'API sont sans effet) :
+  le filtrage se fait dans `script.js` (`matchIsolated`). Les homophones fréquents sont acceptés
+  (« mie », « scie », « saule », « raie »…) : liste `VOICE_WORDS`. Ce que le micro a compris
+  s'affiche sous la portée, ce qui aide à compléter la liste si un mot revient souvent.
+- Biais vers les noms de notes (`SpeechRecognition.phrases`, expérimental, Chrome récent) :
+  activé seulement si le navigateur le propose ; sinon le jeu fonctionne sans.
 
 Test local : `python3 -m http.server` dans le dossier, puis ouvrir `http://localhost:8000`.
 
