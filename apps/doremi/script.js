@@ -13,17 +13,20 @@
   // Réponses envoyées à un formulaire Google : voir README, « Avis des utilisateurs ».
   // Tant que action ET FEEDBACK_EMAIL sont vides, le questionnaire s'ouvre mais l'envoi est « bientôt disponible ».
   const FEEDBACK_GOOGLE_FORM = {
-    action: '',     // https://docs.google.com/forms/d/e/XXXX/formResponse
-    q1: '', q2: '', q3: '', q4: '',   // entry.123456789 de chaque question (échelle 1 à 5)
-    comment: '',    // entry.… du commentaire
-    lang: '',       // entry.… de la langue (facultatif)
-    version: ''     // entry.… de la version (facultatif)
+    action: 'https://docs.google.com/forms/d/e/1FAIpQLSf-SmotVq3rz4TtvS1VzCQn49yAWx-zCctxwSKepI_ruLoi1A/formResponse',
+    q1: 'entry.2059359699',   // doremi est facile à utiliser
+    q2: 'entry.208910656',    // Les leçons m'aident à comprendre
+    q3: 'entry.1135899111',   // Le micro comprend bien ce que je dis
+    q4: 'entry.2123333104',   // J'ai envie de continuer avec doremi
+    comment: 'entry.200581038',
+    lang: 'entry.1185272571',
+    version: 'entry.275736194'
   };
   const FEEDBACK_SERVICE_NAME = 'Google Forms';   // nom affiché aux enfants et aux parents
   const FEEDBACK_EMAIL = '';      // solution de repli : réponses envoyées par e-mail
   // Lien de dons (Ko-fi conseillé, ou GitHub Sponsors). Vide = « bientôt disponible » dans la fenêtre.
   const SUPPORT_URL = 'https://ko-fi.com/mamoiselle';   // page Ko-fi (ou GitHub Sponsors)
-  const APP_VERSION = '1.11';
+  const APP_VERSION = '1.12';
   // Compteur de visites GoatCounter (sans cookie, sans identifiant). Vide = aucun comptage.
   // Mettre seulement le code choisi sur goatcounter.com : 'doremi' pour https://doremi.goatcounter.com
   const GOATCOUNTER_CODE = 'agentp';
@@ -43,7 +46,7 @@
   const STORAGE_KEY = 'lecture-notes-fr-v1';
   // Numéro de la fenêtre de confidentialité : l'augmenter quand son texte change,
   // pour qu'elle s'affiche de nouveau une fois chez tout le monde.
-  const PRIVACY_VERSION = 3;
+  const PRIVACY_VERSION = 4;
 
   // bottom : degré de la ligne du bas ; refLine / refStep : ligne repère de la clé
   const CLEFS = {
