@@ -167,7 +167,7 @@ window.DOREMI_I18N = (() => {
         'Le micro écoute seulement pendant les exercices, pour reconnaître ta réponse. doremi ne garde aucun son.'
       ],
       introCounted: 'doremi est là pour t’aider à apprendre à lire les notes. Ici, rien de personnel n’est enregistré ni collecté.',
-      parentsCounted: 'doremi n’a ni compte ni cookie. Pour savoir combien de personnes utilisent doremi, chaque ouverture est comptée de façon anonyme avec GoatCounter, sans cookie ni identifiant. On ne voit que des totaux (par exemple le pays, le navigateur ou la langue). La progression est gardée dans le navigateur (stockage local) et s’efface avec « Réinitialiser la progression ».',
+      parentsCounted: 'doremi n’a ni compte ni cookie. La progression est gardée dans le navigateur (stockage local) et s’efface avec « Réinitialiser la progression ».',
       parentsTitle: 'Pour les parents et les enseignants',
       parents: [
         'doremi n’a ni serveur, ni compte, ni cookie, ni outil de statistiques. La progression est gardée dans le navigateur (stockage local) et s’efface avec « Réinitialiser la progression ».',
@@ -394,7 +394,7 @@ window.DOREMI_I18N = (() => {
         'The microphone only listens during exercises, to understand your answer. doremi keeps no sound.'
       ],
       introCounted: 'doremi is here to help you learn to read music. Nothing personal is recorded or collected.',
-      parentsCounted: 'doremi has no accounts and no cookies. To know how many people use doremi, each opening is counted anonymously with GoatCounter, without cookies or identifiers. Only totals are visible (for example country, browser or language). Progress is kept in the browser (local storage) and is erased with “Reset progress”.',
+      parentsCounted: 'doremi has no accounts and no cookies. Progress is kept in the browser (local storage) and is erased with “Reset progress”.',
       parentsTitle: 'For parents and teachers',
       parents: [
         'doremi has no server, no account, no cookies and no analytics. Progress is kept in the browser (local storage) and can be erased with “Reset progress”.',
@@ -621,7 +621,7 @@ window.DOREMI_I18N = (() => {
         'Das Mikrofon hört nur während der Übungen zu, um deine Antwort zu verstehen. doremi speichert keinen Ton.'
       ],
       introCounted: 'doremi hilft dir, Noten lesen zu lernen. Hier wird nichts Persönliches gespeichert oder gesammelt.',
-      parentsCounted: 'doremi hat kein Konto und keine Cookies. Um zu wissen, wie viele Menschen doremi nutzen, wird jedes Öffnen anonym mit GoatCounter gezählt, ohne Cookies und ohne Kennung. Sichtbar sind nur Gesamtzahlen (zum Beispiel Land, Browser oder Sprache). Der Fortschritt wird im Browser gespeichert (lokaler Speicher) und lässt sich mit „Fortschritt zurücksetzen“ löschen.',
+      parentsCounted: 'doremi hat kein Konto und keine Cookies. Der Fortschritt wird im Browser gespeichert (lokaler Speicher) und lässt sich mit „Fortschritt zurücksetzen“ löschen.',
       parentsTitle: 'Für Eltern und Lehrkräfte',
       parents: [
         'doremi hat keinen Server, kein Konto, keine Cookies und keine Statistik-Tools. Der Fortschritt wird im Browser gespeichert (lokaler Speicher) und lässt sich mit „Fortschritt zurücksetzen“ löschen.',
@@ -848,7 +848,7 @@ window.DOREMI_I18N = (() => {
         'Mikrofon hanya mendengar selama latihan, untuk mengenali jawabanmu. doremi tidak menyimpan suara apa pun.'
       ],
       introCounted: 'doremi ada untuk membantumu belajar membaca not. Di sini, tidak ada data pribadi yang disimpan atau dikumpulkan.',
-      parentsCounted: 'doremi tidak punya akun dan tidak memakai cookie. Untuk mengetahui berapa banyak orang yang memakai doremi, setiap kali aplikasi dibuka dihitung secara anonim dengan GoatCounter, tanpa cookie dan tanpa pengenal. Yang terlihat hanya jumlah total (misalnya negara, browser, atau bahasa). Kemajuan disimpan di browser (penyimpanan lokal) dan bisa dihapus dengan “Hapus kemajuan”.',
+      parentsCounted: 'doremi tidak punya akun dan tidak memakai cookie. Kemajuan disimpan di browser (penyimpanan lokal) dan bisa dihapus dengan “Hapus kemajuan”.',
       parentsTitle: 'Untuk orang tua dan guru',
       parents: [
         'doremi tidak punya server, akun, cookie, atau alat statistik. Kemajuan disimpan di browser (penyimpanan lokal) dan bisa dihapus dengan “Hapus kemajuan”.',
