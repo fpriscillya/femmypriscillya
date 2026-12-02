@@ -76,6 +76,27 @@ Remarques :
   doremi n'est pas open source au sens strict (voir « Licence et droits »).
 - Icône du cœur : Lucide (licence ISC).
 
+## Compteur de visites (GoatCounter)
+
+Compte les ouvertures de doremi, sans cookie ni identifiant. Désactivé tant que `GOATCOUNTER_CODE` est vide.
+
+1. Créer un compte gratuit sur goatcounter.com. Choisir un code (par exemple `doremi`) : le tableau de bord
+   sera à l'adresse https://doremi.goatcounter.com.
+2. Dans `script.js`, en haut : `const GOATCOUNTER_CODE = 'doremi';` (le code seul, sans https).
+3. Publier sur GitHub. Ouvrir doremi depuis l'adresse GitHub Pages : les visites apparaissent dans le tableau de bord
+   (rien n'est compté en local).
+4. Facultatif, dans les réglages GoatCounter : désactiver les données inutiles (taille d'écran, etc.).
+
+Ce que vous verrez :
+- `/web-fr`, `/web-en`, `/web-de`, `/web-id` : ouvertures dans un navigateur, par langue ;
+- `/app-fr`, `/app-en`… : ouvertures de l'app installée ;
+- `installation` : installations faites avec le bouton « Installer doremi » (Chrome ; sur iPhone l'installation
+  par « Sur l'écran d'accueil » ne peut pas être détectée).
+- Les bloqueurs de publicité (et Brave) bloquent souvent ce genre de compteur : les chiffres sont un minimum.
+
+Quand le code est rempli, la fenêtre de confidentialité change de texte (« rien de personnel », phrase GoatCounter
+pour les parents) et s'affiche de nouveau une fois chez tout le monde. Rien d'autre à faire.
+
 ## Navigateurs
 
 - doremi s'ouvre dans tous les navigateurs récents ; leçons et boutons fonctionnent partout.
@@ -98,8 +119,8 @@ Remarques :
 - Une fenêtre s'affiche au premier lancement (puis via « Confidentialité » en bas de l'accueil).
 - Quand son texte change, augmenter `PRIVACY_VERSION` en haut de `script.js` : la fenêtre s'affiche alors
   de nouveau une fois chez tout le monde (version actuelle : 3).
-- Ce que doremi fait réellement : pas de serveur, pas de compte, pas de cookie, pas de statistiques ;
-  la progression est dans le `localStorage` du navigateur.
+- Ce que doremi fait réellement : pas de serveur, pas de compte, pas de cookie ; la progression est dans le
+  `localStorage` du navigateur. Statistiques : aucune, sauf si `GOATCOUNTER_CODE` est rempli (voir « Compteur de visites »).
 - Ce que la fenêtre signale aussi aux parents : la reconnaissance vocale du navigateur (Chrome envoie
   le son à Google, Safari peut passer par Apple) et l'hébergeur (GitHub Pages reçoit l'adresse IP).
 - Cette fenêtre est une information, pas une politique de confidentialité juridique.

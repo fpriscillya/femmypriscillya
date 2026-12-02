@@ -22,8 +22,11 @@
   const FEEDBACK_SERVICE_NAME = 'Google Forms';   // nom affiché aux enfants et aux parents
   const FEEDBACK_EMAIL = '';      // solution de repli : réponses envoyées par e-mail
   // Lien de dons (Ko-fi conseillé, ou GitHub Sponsors). Vide = « bientôt disponible » dans la fenêtre.
-  const SUPPORT_URL = 'https://github.com/sponsors/fpriscillya';   // page GitHub Sponsors (ou Ko-fi)
-  const APP_VERSION = '1.3';
+  const SUPPORT_URL = 'https://github.com/sponsors/mamoiselle';   // page GitHub Sponsors (ou Ko-fi)
+  const APP_VERSION = '1.4';
+  // Compteur de visites GoatCounter (sans cookie, sans identifiant). Vide = aucun comptage.
+  // Mettre seulement le code choisi sur goatcounter.com : 'doremi' pour https://doremi.goatcounter.com
+  const GOATCOUNTER_CODE = 'agentp';
 
   // ---------- Langues ----------
   const I18N = window.DOREMI_I18N;
@@ -1272,15 +1275,43 @@
     return LEVELS.find((l) => l.id > id && isUnlocked(l)) || null;
   }
 
+  // ---------- Compteur de visites (GoatCounter) ----------
+  // Une ouverture = un passage compté, rangé par type (web ou app installée) et par langue,
+  // par exemple « /web-fr » ou « /app-de ». Plus un événement « installation ».
+  // Rien n'est envoyé si GOATCOUNTER_CODE est vide, hors ligne, ou en local.
+  const statsOn = () => !!GOATCOUNTER_CODE && /^https?:$/.test(location.protocol);
+  // La fenêtre de confidentialité réapparaît une fois quand le compteur est activé
+  const privacyStamp = statsOn() ? `${PRIVACY_VERSION}s` : PRIVACY_VERSION;
+
+  function statCount(path, event) {
+    try {
+      if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+        window.goatcounter.count({ path, title: path, event: !!event });
+      }
+    } catch (e) { /* le comptage ne doit jamais gêner l'app */ }
+  }
+
+  function loadStats() {
+    if (!statsOn()) return;
+    window.goatcounter = { no_onload: true, no_events: true };
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.dataset.goatcounter = `https://${GOATCOUNTER_CODE}.goatcounter.com/count`;
+    s.addEventListener('load', () => statCount(`/${isStandalone() ? 'app' : 'web'}-${lang}`));
+    document.head.appendChild(s);
+  }
+
   // ---------- Confidentialité ----------
   function renderPrivacy() {
     const P = T().privacy;
     dom.privacyEyebrow.textContent = P.eyebrow;
     dom.privacyTitle.textContent = P.title;
-    dom.privacyIntro.textContent = P.intro;
+    dom.privacyIntro.textContent = statsOn() ? P.introCounted : P.intro;
     dom.privacyPoints.innerHTML = P.points.map((p) => `<li><span class="privacy-check" aria-hidden="true">${ICONS.check}</span><span>${p}</span></li>`).join('');
     dom.privacyParentsTitle.textContent = P.parentsTitle;
     const parents = [...P.parents];
+    if (statsOn()) parents[0] = P.parentsCounted;
     if (feedbackConfigured()) parents.push(P.parentsFeedback);
     if (SUPPORT_URL) parents.push(P.parentsSupport);
     dom.privacyParents.innerHTML = parents.map((p) => `<p>${p}</p>`).join('');
@@ -1306,8 +1337,8 @@
   }
 
   dom.privacyDialog.addEventListener('close', () => {
-    if (progress.privacySeen !== PRIVACY_VERSION) {
-      progress.privacySeen = PRIVACY_VERSION;
+    if (progress.privacySeen !== privacyStamp) {
+      progress.privacySeen = privacyStamp;
       saveProgress();
     }
   });
@@ -1441,6 +1472,7 @@
     updateInstallButton();
   });
   window.addEventListener('appinstalled', () => {
+    statCount('installation', true);
     installPrompt = null;
     updateInstallButton();
   });
@@ -1722,5 +1754,6 @@
   showScreen('home');
   updateInstallButton();
   // Affichée à la première visite, puis de nouveau quand le texte change (PRIVACY_VERSION)
-  if (progress.privacySeen !== PRIVACY_VERSION) openPrivacy();
+  if (progress.privacySeen !== privacyStamp) openPrivacy();
+  loadStats();
 })();
