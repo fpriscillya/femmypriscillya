@@ -85,7 +85,7 @@
     }
   };
 
-  const defaultProgress = () => ({ stars: {}, chronoBest: 0, sound: true, voice: true });
+  const defaultProgress = () => ({ stars: {}, chronoBest: 0, sound: true, voice: true, lessons: {}, tab: null });
   let progress = Object.assign(defaultProgress(), storage.load() || {});
   const saveProgress = () => storage.save(progress);
 
@@ -473,7 +473,13 @@
   // ---------- Références DOM ----------
   const $ = (id) => document.getElementById(id);
   const dom = {
-    screens: { home: $('screen-home'), game: $('screen-game'), result: $('screen-result') },
+    screens: { home: $('screen-home'), lesson: $('screen-lesson'), game: $('screen-game'), result: $('screen-result') },
+    tabLessons: $('tab-lessons'), tabExercises: $('tab-exercises'),
+    panelLessons: $('panel-lessons'), panelExercises: $('panel-exercises'), lessonList: $('lesson-list'),
+    lessonEyebrow: $('lesson-eyebrow'), lessonTitle: $('lesson-title'), lessonDots: $('lesson-dots'),
+    lessonFigure: $('lesson-figure'), slideTitle: $('slide-title'), slideBody: $('slide-body'),
+    btnPrevSlide: $('btn-prev-slide'), btnNextSlide: $('btn-next-slide'),
+    jumpDialog: $('jump-dialog'), jumpTitle: $('jump-title'), jumpText: $('jump-text'),
     btnHome: $('btn-home'), btnSound: $('btn-sound'), btnVoice: $('btn-voice'), btnReset: $('btn-reset'),
     voiceNotice: $('voice-notice'), voiceBar: $('voice-bar'), micStatus: $('mic-status'),
     micStatusText: $('mic-status-text'), heard: $('heard'), kbdHint: $('kbd-hint'),
@@ -539,13 +545,11 @@
     const unlocked = isUnlocked(level);
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'level-card';
-    btn.disabled = !unlocked;
+    btn.className = 'level-card' + (unlocked ? '' : ' is-locked');
 
     let meta;
     if (!unlocked) {
-      const needs = level.requires.filter((id) => !isPassed(id)).join(' et ');
-      meta = `Réussis d’abord le niveau ${needs}`;
+      meta = 'Verrouillé · tu peux le passer';
     } else if (level.chrono) {
       meta = progress.chronoBest ? `Record : ${progress.chronoBest} notes` : `${CHRONO_SECONDS} secondes`;
     } else if (progress.stars[level.id]) {
@@ -561,8 +565,8 @@
         <span class="level-name">${level.title}</span>
         <span class="level-meta">${meta}</span>
       </span>`;
-    btn.setAttribute('aria-label', `Niveau ${level.id} : ${level.title}${unlocked ? '' : ' (verrouillé)'}`);
-    btn.addEventListener('click', () => startLevel(level.id));
+    btn.setAttribute('aria-label', `Niveau ${level.id} : ${level.title}${unlocked ? '' : ' (verrouillé, possibilité de le passer directement)'}`);
+    btn.addEventListener('click', () => (unlocked ? startLevel(level.id) : openJump(level)));
     return btn;
   }
 
@@ -590,10 +594,507 @@
     });
   }
 
+  // ---------- Leçons ----------
+  // Une figure décrit ce qu'on dessine :
+  //  { type: 'staff', clef | grand, notes: [{ clef, step, label, tone, col }], refs, noClef, labels }
+  //  { type: 'compare', panels: [{ clef, step?, ref?, caption }] }
+  //  { type: 'keyboard' }
+  // tone : 'orange' (clé de sol), 'yellow' (clé de fa), 'pink' (Do), 'muted', ou rien (noir).
+  const LESSONS = [
+    {
+      id: 1, title: 'À quoi sert une clé ?', color: 'pink',
+      slides: [
+        {
+          title: 'Une portée sans clé',
+          figure: { type: 'staff', clef: 'sol', noClef: true, notes: [{ clef: 'sol', step: 34, label: '?' }] },
+          body: '<p>Une portée, ce sont <strong>5 lignes</strong> et <strong>4 interlignes</strong> (les espaces entre les lignes). Les notes se placent sur les lignes ou dans les interlignes.</p><p>Mais sans clé, on ne sait pas quelle note est où. Cette ronde peut être n’importe quelle note.</p>'
+        },
+        {
+          title: 'La clé donne un repère',
+          figure: { type: 'staff', clef: 'sol', refs: ['sol'] },
+          body: '<p>La clé se place au début de la portée. Elle donne le nom <strong>d’une seule ligne</strong>.</p><p>Ensuite, on compte : ligne, interligne, ligne… chaque position est la note suivante. Do, ré, mi, fa, sol, la, si, puis de nouveau do.</p>'
+        },
+        {
+          title: 'Une lettre devenue un dessin',
+          figure: {
+            type: 'compare', panels: [
+              { clef: 'sol', ref: true, caption: 'G → clé de sol' },
+              { clef: 'fa', ref: true, caption: 'F → clé de fa' }
+            ]
+          },
+          body: '<p>Au Moyen Âge (XI<sup>e</sup> siècle), on écrivait une <strong>lettre</strong> au début d’une ligne pour dire quelle note elle portait. Avec le temps, ces lettres sont devenues des dessins : le <strong>G</strong> est devenu la clé de sol, le <strong>F</strong> la clé de fa (et le C la clé d’ut, pour do).</p><p>En anglais, les notes ont gardé ces lettres : C D E F G A B = do ré mi fa sol la si.</p>'
+        }
+      ]
+    },
+    {
+      id: 2, title: 'La clé de sol', color: 'orange', practice: 1,
+      slides: [
+        {
+          title: 'La ligne du Sol',
+          figure: { type: 'staff', clef: 'sol', refs: ['sol'], notes: [{ clef: 'sol', step: 32, label: 'Sol', tone: 'orange' }] },
+          body: '<p>La clé de sol s’enroule autour de la <strong>2<sup>e</sup> ligne</strong> (on compte toujours les lignes <strong>du bas vers le haut</strong>).</p><p>Une note sur cette ligne est un <strong>Sol</strong>. C’est ton premier repère.</p>'
+        },
+        {
+          title: 'Les lignes : Mi, Sol, Si, Ré, Fa',
+          figure: { type: 'staff', clef: 'sol', notes: [30, 32, 34, 36, 38].map((st) => ({ clef: 'sol', step: st, label: noteName(st), tone: st === 32 ? 'orange' : '' })) },
+          body: '<p>De bas en haut, les 5 lignes sont : <strong>Mi, Sol, Si, Ré, Fa</strong>.</p><p>D’une ligne à la suivante, on saute une note : Mi (fa) Sol (la) Si…</p>'
+        },
+        {
+          title: 'Les interlignes : Fa, La, Do, Mi',
+          figure: { type: 'staff', clef: 'sol', notes: [31, 33, 35, 37].map((st) => ({ clef: 'sol', step: st, label: noteName(st), tone: st === 35 ? 'pink' : '' })) },
+          body: '<p>De bas en haut, les 4 interlignes sont : <strong>Fa, La, Do, Mi</strong>.</p><p>Le Do du 3<sup>e</sup> interligne est un bon repère : retiens-le.</p>'
+        },
+        {
+          title: 'Pour les sons aigus',
+          figure: { type: 'staff', clef: 'sol', notes: range(29, 39).map((st) => ({ clef: 'sol', step: st, label: noteName(st), tone: st === 32 ? 'orange' : '' })) },
+          body: '<p>La clé de sol sert aux sons <strong>moyens et aigus</strong> : la main droite du piano, les voix de femmes et d’enfants, le violon, la flûte.</p><p>Juste sous la portée : Ré. Juste au-dessus : Sol.</p>'
+        }
+      ]
+    },
+    {
+      id: 3, title: 'La clé de fa : pourquoi ?', color: 'yellow', practice: 4,
+      slides: [
+        {
+          title: 'Le problème des sons graves',
+          figure: {
+            type: 'compare', panels: [
+              { clef: 'sol', step: 21, caption: 'Clé de sol : 4 lignes en plus' },
+              { clef: 'fa', step: 21, caption: 'Clé de fa : dans la portée' }
+            ]
+          },
+          body: '<p>C’est <strong>le même Do</strong>, deux fois. En clé de sol, un son grave tombe très bas : il faut ajouter beaucoup de <strong>lignes supplémentaires</strong>, et c’est difficile à lire.</p><p>La clé de fa place la portée plus bas. Les sons graves tiennent dans les 5 lignes.</p>'
+        },
+        {
+          title: 'Une clé plus ancienne',
+          figure: { type: 'staff', clef: 'fa', refs: ['fa'] },
+          body: '<p>La clé de fa n’a pas été ajoutée après la clé de sol : elle est <strong>plus ancienne</strong>. Au Moyen Âge, on utilisait surtout la clé d’ut (do), et on passait à la clé de fa quand la mélodie descendait trop bas. La clé de sol est arrivée plus tard.</p><p>Aujourd’hui, la clé de fa sert à la <strong>main gauche du piano</strong>, aux voix d’hommes graves, au violoncelle, au basson et à la contrebasse.</p>'
+        },
+        {
+          title: 'La ligne du Fa',
+          figure: { type: 'staff', clef: 'fa', refs: ['fa'], notes: [{ clef: 'fa', step: 24, label: 'Fa', tone: 'yellow' }] },
+          body: '<p>Les deux points de la clé de fa entourent la <strong>4<sup>e</sup> ligne</strong> (en comptant du bas).</p><p>Une note sur cette ligne est un <strong>Fa</strong>. C’est le repère de la clé de fa.</p>'
+        },
+        {
+          title: 'Les lignes : Sol, Si, Ré, Fa, La',
+          figure: { type: 'staff', clef: 'fa', notes: [18, 20, 22, 24, 26].map((st) => ({ clef: 'fa', step: st, label: noteName(st), tone: st === 24 ? 'yellow' : '' })) },
+          body: '<p>De bas en haut, les 5 lignes sont : <strong>Sol, Si, Ré, Fa, La</strong>.</p>'
+        },
+        {
+          title: 'Les interlignes : La, Do, Mi, Sol',
+          figure: { type: 'staff', clef: 'fa', notes: [19, 21, 23, 25].map((st) => ({ clef: 'fa', step: st, label: noteName(st), tone: st === 21 ? 'pink' : '' })) },
+          body: '<p>De bas en haut, les 4 interlignes sont : <strong>La, Do, Mi, Sol</strong>.</p><p>Le Do du 2<sup>e</sup> interligne est un bon repère.</p>'
+        }
+      ]
+    },
+    {
+      id: 4, title: 'Le miroir et les deux mains', color: 'pink', practice: 7,
+      slides: [
+        {
+          title: 'Deux portées, un Do au milieu',
+          figure: { type: 'staff', grand: true, notes: [{ clef: 'sol', step: 28, label: 'Do central', tone: 'pink' }] },
+          body: '<p>Au piano, on lit deux portées en même temps : la clé de sol en haut, la clé de fa en bas.</p><p>Entre les deux, une seule petite ligne : le <strong>Do central</strong>. Il appartient aux deux portées. (En France, on l’appelle aussi Do3 ; en anglais, C4.)</p>'
+        },
+        {
+          title: 'Les deux repères sont symétriques',
+          figure: {
+            type: 'staff', grand: true, notes: [
+              { clef: 'sol', step: 28, label: 'Do', tone: 'pink', col: 0 },
+              { clef: 'sol', step: 32, label: 'Sol', tone: 'orange', col: 1 },
+              { clef: 'fa', step: 24, label: 'Fa', tone: 'yellow', col: 1 }
+            ]
+          },
+          body: '<p>Pars du Do central et monte de 5 notes : Do, Ré, Mi, Fa, <strong>Sol</strong>. Tu arrives sur la ligne de la clé de sol.</p><p>Pars du Do central et descends de 5 notes : Do, Si, La, Sol, <strong>Fa</strong>. Tu arrives sur la ligne de la clé de fa.</p><p>Les deux clés sont le <strong>reflet</strong> l’une de l’autre, de chaque côté du Do.</p>'
+        },
+        {
+          title: 'Main droite, main gauche',
+          figure: { type: 'keyboard' },
+          body: '<p>Pose tes <strong>deux pouces</strong> sur le Do central.</p><p><strong>Main droite</strong> (clé de sol) : tes doigts montent Do, Ré, Mi, Fa, Sol. Le petit doigt tombe sur le <strong>Sol</strong>.</p><p><strong>Main gauche</strong> (clé de fa) : tes doigts descendent Do, Si, La, Sol, Fa. Le petit doigt tombe sur le <strong>Fa</strong>.</p><p>Tes mains sont en miroir, comme les deux clés.</p>'
+        },
+        {
+          title: 'Les paires miroir',
+          figure: {
+            type: 'staff', grand: true, notes: [
+              { clef: 'sol', step: 29, label: 'Ré', tone: 'orange', col: 0 }, { clef: 'fa', step: 27, label: 'Si', tone: 'yellow', col: 0 },
+              { clef: 'sol', step: 30, label: 'Mi', tone: 'orange', col: 1 }, { clef: 'fa', step: 26, label: 'La', tone: 'yellow', col: 1 },
+              { clef: 'sol', step: 31, label: 'Fa', tone: 'orange', col: 2 }, { clef: 'fa', step: 25, label: 'Sol', tone: 'yellow', col: 2 },
+              { clef: 'sol', step: 32, label: 'Sol', tone: 'orange', col: 3 }, { clef: 'fa', step: 24, label: 'Fa', tone: 'yellow', col: 3 }
+            ]
+          },
+          body: '<p>À la même distance du Do central, en haut et en bas : <strong>Ré ↔ Si</strong>, <strong>Mi ↔ La</strong>, <strong>Fa ↔ Sol</strong>.</p><table class="mirror-table"><thead><tr><th></th><th>Clé de sol<br><small>du bas vers le haut</small></th><th>Clé de fa<br><small>du haut vers le bas</small></th></tr></thead><tbody><tr><th>Lignes</th><td>Mi Sol Si Ré Fa</td><td>La Fa Ré Si Sol</td></tr><tr><th>Interlignes</th><td>Fa La Do Mi</td><td>Sol Mi Do La</td></tr></tbody></table>'
+        }
+      ]
+    },
+    {
+      id: 5, title: 'Les repères : trouver le Do', color: 'pink', practice: 8,
+      slides: [
+        {
+          title: 'Partir d’un repère',
+          figure: {
+            type: 'staff', grand: true, notes: [
+              { clef: 'fa', step: 14, label: 'Do', tone: 'pink', col: 0 },
+              { clef: 'fa', step: 21, label: 'Do', tone: 'pink', col: 1 },
+              { clef: 'sol', step: 28, label: 'Do', tone: 'pink', col: 2 },
+              { clef: 'sol', step: 35, label: 'Do', tone: 'pink', col: 3 },
+              { clef: 'sol', step: 42, label: 'Do', tone: 'pink', col: 4 }
+            ]
+          },
+          body: '<p>Pas besoin d’apprendre chaque note par cœur. Retiens quelques <strong>repères sûrs</strong>, puis compte à partir d’eux.</p><p>Le meilleur repère : <strong>le Do</strong>. Voici les 5 Do à connaître, du grave à l’aigu.</p>'
+        },
+        {
+          title: 'Les 5 Do',
+          figure: {
+            type: 'staff', grand: true, notes: [
+              { clef: 'fa', step: 14, label: '1', tone: 'pink', col: 0 },
+              { clef: 'fa', step: 21, label: '2', tone: 'pink', col: 1 },
+              { clef: 'sol', step: 28, label: '3', tone: 'pink', col: 2 },
+              { clef: 'sol', step: 35, label: '4', tone: 'pink', col: 3 },
+              { clef: 'sol', step: 42, label: '5', tone: 'pink', col: 4 }
+            ]
+          },
+          body: '<ol class="slide-list"><li><strong>Do grave</strong> : 2 lignes supplémentaires sous la clé de fa.</li><li><strong>Do de la clé de fa</strong> : 2<sup>e</sup> interligne.</li><li><strong>Do central</strong> : 1 ligne supplémentaire, entre les deux portées.</li><li><strong>Do de la clé de sol</strong> : 3<sup>e</sup> interligne.</li><li><strong>Do aigu</strong> : 2 lignes supplémentaires au-dessus de la clé de sol.</li></ol>'
+        },
+        {
+          title: 'La règle de l’octave',
+          figure: {
+            type: 'staff', clef: 'sol', notes: [
+              { clef: 'sol', step: 28, label: 'ligne', tone: 'pink' },
+              { clef: 'sol', step: 35, label: 'interligne', tone: 'pink' },
+              { clef: 'sol', step: 42, label: 'ligne', tone: 'pink' }
+            ]
+          },
+          body: '<p>D’un Do au Do suivant (une <strong>octave</strong>), on passe toujours d’une ligne à un interligne, ou l’inverse.</p><p>C’est vrai pour toutes les notes : si tu connais un Do sur une ligne, le Do au-dessus est dans un interligne.</p>'
+        },
+        {
+          title: 'Compter depuis le Do',
+          figure: {
+            type: 'staff', clef: 'sol', notes: [
+              { clef: 'sol', step: 35, label: 'Do', tone: 'pink' },
+              { clef: 'sol', step: 34, label: 'Si', tone: 'muted' },
+              { clef: 'sol', step: 33, label: 'La', tone: 'orange' }
+            ]
+          },
+          body: '<p>Trouve le Do le plus proche, puis compte une note à la fois. En montant : Do, Ré, Mi… En descendant : Do, Si, La…</p><p>Ici : Do, Si, <strong>La</strong>. Toute note est à <strong>3 pas au plus</strong> d’un Do. Les lignes de la clé (Sol, Fa) sont des repères en plus.</p>'
+        },
+        {
+          title: 'Sauter de ligne en ligne',
+          figure: { type: 'staff', clef: 'sol', notes: [28, 30, 32, 34, 36, 38].map((st) => ({ clef: 'sol', step: st, label: noteName(st), tone: st === 28 ? 'pink' : 'orange' })) },
+          body: '<p>Pour aller plus vite : d’une ligne à la ligne suivante, on saute une note.</p><p>Depuis le Do central : <strong>Do, Mi, Sol, Si, Ré, Fa</strong>. Même chose d’un interligne à l’autre.</p>'
+        }
+      ]
+    }
+  ];
+
+  // ----- Dessin des figures -----
+  const TONES = ['orange', 'yellow', 'pink', 'muted'];
+
+  function figureStaffSVG(fig) {
+    const width = fig.width || 320;
+    const x1 = width - 8;
+    const grand = !!fig.grand;
+    const notes = fig.notes || [];
+    const labelsBelow = !grand && notes.some((n) => n.label);
+    const refs = fig.refs || [];
+
+    // Place nécessaire au-dessus et au-dessous de chaque portée
+    const extent = (clef) => {
+      const b = CLEFS[clef].bottom;
+      const steps = notes.filter((n) => n.clef === clef).map((n) => n.step);
+      const maxS = Math.max(b + 8, ...steps);
+      const minS = Math.min(b, ...steps);
+      return {
+        above: Math.max(1.9 * S, ((maxS - (b + 8)) / 2) * S + 1.1 * S),
+        below: Math.max(1.9 * S, ((b - minS) / 2) * S + 1.1 * S)
+      };
+    };
+
+    const tops = {};
+    let height;
+    if (grand) {
+      tops.sol = extent('sol').above;
+      tops.fa = tops.sol + 9 * S;
+      height = tops.fa + 4 * S + extent('fa').below;
+    } else {
+      const e = extent(fig.clef);
+      tops[fig.clef] = e.above;
+      height = e.above + 4 * S + e.below + (labelsBelow ? 1.6 * S : 0);
+    }
+
+    const svg = svgEl('svg', { viewBox: `0 0 ${width} ${height}`, class: 'fig-staff', role: 'img' });
+    const clefs = grand ? ['sol', 'fa'] : [fig.clef];
+
+    clefs.forEach((c) => {
+      const top = tops[c];
+      for (let i = 0; i < 5; i++) {
+        svgEl('line', { x1: X0, x2: x1, y1: top + i * S, y2: top + i * S, class: 'staff-line' }, svg);
+      }
+      if (refs.includes(c)) {
+        const refY = bottomY(top) - (CLEFS[c].refLine - 1) * S;
+        svgEl('line', { x1: X0, x2: x1, y1: refY, y2: refY, class: 'ref-line' }, svg);
+        const t = svgEl('text', { x: x1 - 2, y: refY - 4, 'text-anchor': 'end', class: 'ref-label' }, svg);
+        t.textContent = CLEFS[c].refName;
+      }
+      if (!fig.noClef) drawClef(svg, c, top);
+    });
+    if (grand) svgEl('line', { x1: X0, x2: X0, y1: tops.sol, y2: bottomY(tops.fa), class: 'staff-line' }, svg);
+
+    // Colonnes des notes
+    const cols = notes.length ? Math.max(...notes.map((n, i) => (n.col ?? i))) + 1 : 1;
+    const startX = X0 + (fig.noClef ? 2 * S : 3.6 * S);
+    const endX = x1 - (grand ? 3.2 * S : 0.8 * S);
+    const colW = (endX - startX) / cols;
+
+    notes.forEach((n, i) => {
+      const x = startX + colW * ((n.col ?? i) + 0.5);
+      const top = tops[n.clef];
+      const g = svgEl('g', { class: `fig-note${TONES.includes(n.tone) ? ` tone-${n.tone}` : ''}` }, svg);
+      const b = CLEFS[n.clef].bottom;
+      const ledgers = [];
+      for (let st = b - 2; st >= n.step; st -= 2) ledgers.push(st);
+      for (let st = b + 10; st <= n.step; st += 2) ledgers.push(st);
+      ledgers.forEach((st) => {
+        const ly = stepY(n.clef, top, st);
+        svgEl('line', { x1: x - 1.1 * S, x2: x + 1.1 * S, y1: ly, y2: ly, class: 'ledger-line' }, g);
+      });
+      const y = stepY(n.clef, top, n.step);
+      svgEl('ellipse', { cx: x, cy: y, rx: 0.78 * S, ry: 0.52 * S, class: 'note-head' }, g);
+      svgEl('ellipse', { cx: x, cy: y, rx: 0.42 * S, ry: 0.26 * S, transform: `rotate(-40 ${x} ${y})`, class: 'note-hole' }, g);
+      if (n.label) {
+        const t = labelsBelow
+          ? svgEl('text', { x, y: height - 0.5 * S, 'text-anchor': 'middle', class: 'fig-label' }, g)
+          : svgEl('text', { x: x + 1.15 * S, y: y + 4, class: 'fig-label' }, g);
+        t.textContent = n.label;
+      }
+    });
+    return svg;
+  }
+
+  // Clavier de Fa à Sol, mains en position « Do central »
+  function figureKeyboardSVG() {
+    const names = ['Fa', 'Sol', 'La', 'Si', 'Do', 'Ré', 'Mi', 'Fa', 'Sol'];
+    const kw = 34, kh = 118, bw = 20, bh = 70, x0 = 4, y0 = 58;
+    const width = x0 * 2 + kw * names.length;
+    const svg = svgEl('svg', { viewBox: `0 0 ${width} ${y0 + kh + 6}`, class: 'fig-keyboard', role: 'img' });
+
+    // Étiquettes des mains
+    const hand = (txt, x, cls) => { const t = svgEl('text', { x, y: 14, 'text-anchor': 'middle', class: `kb-hand ${cls}` }, svg); t.textContent = txt; };
+    hand('Main gauche', x0 + kw * 2.5, 'lh');
+    hand('Main droite', x0 + kw * 6.5, 'rh');
+
+    // Touches blanches
+    names.forEach((nm, i) => {
+      const cls = i === 4 ? 'kb-do' : i < 4 ? 'kb-lh' : 'kb-rh';
+      const key = i === 0 ? ' kb-ref-fa' : i === 8 ? ' kb-ref-sol' : '';
+      svgEl('rect', { x: x0 + i * kw, y: y0, width: kw, height: kh, rx: 4, class: `kb-white ${cls}${key}` }, svg);
+      const t = svgEl('text', { x: x0 + i * kw + kw / 2, y: y0 + kh - 10, 'text-anchor': 'middle', class: 'kb-name' }, svg);
+      t.textContent = nm;
+    });
+    // Touches noires (après Fa, Sol, La, Do, Ré, Fa)
+    [0, 1, 2, 4, 5, 7].forEach((i) => {
+      svgEl('rect', { x: x0 + (i + 1) * kw - bw / 2, y: y0, width: bw, height: bh, rx: 3, class: 'kb-black' }, svg);
+    });
+    // Numéros de doigts
+    const finger = (n, cx, cls) => {
+      svgEl('circle', { cx, cy: 38, r: 10, class: `kb-finger ${cls}` }, svg);
+      const t = svgEl('text', { x: cx, y: 42, 'text-anchor': 'middle', class: 'kb-finger-num' }, svg);
+      t.textContent = n;
+    };
+    [5, 4, 3, 2].forEach((n, i) => finger(n, x0 + i * kw + kw / 2, 'lh'));
+    finger(1, x0 + 4 * kw + kw / 2 - 9, 'lh');
+    finger(1, x0 + 4 * kw + kw / 2 + 9, 'rh');
+    [2, 3, 4, 5].forEach((n, i) => finger(n, x0 + (5 + i) * kw + kw / 2, 'rh'));
+    return svg;
+  }
+
+  function renderFigure(container, fig) {
+    container.innerHTML = '';
+    if (!fig) { container.hidden = true; return; }
+    container.hidden = false;
+    if (fig.type === 'keyboard') {
+      container.appendChild(figureKeyboardSVG());
+    } else if (fig.type === 'compare') {
+      const row = document.createElement('div');
+      row.className = 'fig-compare';
+      fig.panels.forEach((p) => {
+        const panel = document.createElement('figure');
+        panel.className = 'fig-panel';
+        panel.appendChild(figureStaffSVG({
+          type: 'staff', clef: p.clef, width: 190, refs: p.ref ? [p.clef] : [],
+          notes: p.step != null ? [{ clef: p.clef, step: p.step, tone: 'pink' }] : []
+        }));
+        const cap = document.createElement('figcaption');
+        cap.textContent = p.caption;
+        panel.appendChild(cap);
+        row.appendChild(panel);
+      });
+      container.appendChild(row);
+    } else {
+      container.appendChild(figureStaffSVG(fig));
+    }
+  }
+
+  // ----- Lecteur de leçon -----
+  const lessonState = { lesson: null, index: 0 };
+
+  function openLesson(id, index = 0) {
+    lessonState.lesson = LESSONS.find((l) => l.id === id);
+    lessonState.index = index;
+    progress.tab = 'lessons';   // au retour, on revient sur l'onglet Leçons
+    saveProgress();
+    showScreen('lesson');
+    renderSlide();
+  }
+
+  function renderSlide() {
+    const L = lessonState.lesson;
+    if (!L) return;
+    const i = lessonState.index;
+    const slide = L.slides[i];
+    const last = i === L.slides.length - 1;
+
+    dom.lessonEyebrow.textContent = `Leçon ${L.id} · étape ${i + 1} sur ${L.slides.length}`;
+    dom.lessonTitle.textContent = L.title;
+    dom.lessonDots.innerHTML = L.slides.map((_, k) => `<span class="dot${k === i ? ' on' : k < i ? ' done' : ''}"></span>`).join('');
+    renderFigure(dom.lessonFigure, slide.figure);
+    dom.slideTitle.textContent = slide.title;
+    dom.slideBody.innerHTML = slide.body;
+
+    dom.btnPrevSlide.disabled = i === 0;
+    const nextLesson = LESSONS.find((l) => l.id === L.id + 1);
+    if (!last) dom.btnNextSlide.textContent = 'Suivant';
+    else if (L.practice) dom.btnNextSlide.textContent = `S’entraîner : niveau ${L.practice}`;
+    else if (nextLesson) dom.btnNextSlide.textContent = 'Leçon suivante';
+    else dom.btnNextSlide.textContent = 'Terminer';
+
+    if (last && !progress.lessons[L.id]) {
+      progress.lessons[L.id] = true;
+      saveProgress();
+    }
+  }
+
+  function nextSlide() {
+    const L = lessonState.lesson;
+    if (!L) return;
+    if (lessonState.index < L.slides.length - 1) {
+      lessonState.index++;
+      renderSlide();
+      return;
+    }
+    // Dernière étape
+    if (L.practice) {
+      const level = levelById(L.practice);
+      if (isUnlocked(level)) startLevel(level.id);
+      else openJump(level);
+    } else {
+      const nextLesson = LESSONS.find((l) => l.id === L.id + 1);
+      if (nextLesson) openLesson(nextLesson.id);
+      else goHome();
+    }
+  }
+
+  function prevSlide() {
+    if (!lessonState.lesson || lessonState.index === 0) return;
+    lessonState.index--;
+    renderSlide();
+  }
+
+  function renderLessonList() {
+    dom.lessonList.innerHTML = '';
+    LESSONS.forEach((L) => {
+      const done = !!progress.lessons[L.id];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'level-card lesson-card-btn';
+      btn.dataset.color = L.color;
+      btn.innerHTML = `
+        <span class="level-badge">${L.id}</span>
+        <span class="level-text">
+          <span class="level-name">${L.title}</span>
+          <span class="level-meta">${done ? 'Lue ✓' : `${L.slides.length} étapes`}</span>
+        </span>`;
+      btn.setAttribute('aria-label', `Leçon ${L.id} : ${L.title}${done ? ' (lue)' : ''}`);
+      btn.addEventListener('click', () => openLesson(L.id));
+      dom.lessonList.appendChild(btn);
+    });
+  }
+
+  dom.btnNextSlide.addEventListener('click', nextSlide);
+  dom.btnPrevSlide.addEventListener('click', prevSlide);
+
+  // ----- Onglets Leçons / Exercices -----
+  function currentTab() {
+    if (progress.tab) return progress.tab;
+    // Première visite : on commence par les leçons
+    const started = Object.keys(progress.stars).length || Object.keys(progress.lessons).length;
+    return started ? 'exercises' : 'lessons';
+  }
+
+  function setTab(name) {
+    const lessons = name === 'lessons';
+    dom.tabLessons.setAttribute('aria-selected', String(lessons));
+    dom.tabExercises.setAttribute('aria-selected', String(!lessons));
+    dom.panelLessons.hidden = !lessons;
+    dom.panelExercises.hidden = lessons;
+  }
+
+  [['lessons', dom.tabLessons], ['exercises', dom.tabExercises]].forEach(([name, el]) => {
+    el.addEventListener('click', () => {
+      progress.tab = name;
+      saveProgress();
+      setTab(name);
+    });
+  });
+
+  // ----- Passer directement un niveau verrouillé -----
+  // [4, 5, 6] -> « 4, 5 et 6 »
+  const listFr = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} et ${a[a.length - 1]}`);
+
+  function allRequirements(level, acc = new Set()) {
+    (level.requires || []).forEach((id) => {
+      if (!acc.has(id)) {
+        acc.add(id);
+        allRequirements(levelById(id), acc);
+      }
+    });
+    return acc;
+  }
+
+  // Valide (1 étoile) les niveaux requis pas encore réussis ; renvoie leurs numéros
+  function validateRequirements(level) {
+    const done = [];
+    [...allRequirements(level)].sort((a, b) => a - b).forEach((id) => {
+      if (!isPassed(id)) {
+        progress.stars[id] = 1;
+        done.push(id);
+      }
+    });
+    return done;
+  }
+
+  let jumpLevel = null;
+  function openJump(level) {
+    jumpLevel = level;
+    const missing = [...allRequirements(level)].filter((id) => !isPassed(id)).sort((a, b) => a - b);
+    dom.jumpTitle.textContent = `Niveau ${level.id} : ${level.title}`;
+    dom.jumpText.textContent = level.chrono
+      ? 'Tu peux jouer le défi chrono tout de suite. Il ne valide pas les niveaux précédents.'
+      : `Tu te sens à l’aise ? Joue ce niveau directement. Si tu le réussis (${PASS_SCORE} sur ${QUESTIONS_PER_LEVEL}), ${missing.length > 1 ? `les niveaux ${listFr(missing)} seront validés` : `le niveau ${missing[0]} sera validé`}.`;
+    if (typeof dom.jumpDialog.showModal === 'function') {
+      dom.jumpDialog.returnValue = '';
+      dom.jumpDialog.showModal();
+    } else {
+      startLevel(level.id, { jump: true });   // navigateur sans <dialog>
+    }
+  }
+
+  dom.jumpDialog.addEventListener('close', () => {
+    if (dom.jumpDialog.returnValue === 'go' && jumpLevel) startLevel(jumpLevel.id, { jump: true });
+    jumpLevel = null;
+  });
+
   // ---------- Partie ----------
   const game = {
     level: null, index: 0, score: 0, question: null, lastKey: null,
-    locked: false, hintShown: false, hintsUsed: 0, missed: [],
+    locked: false, hintShown: false, hintsUsed: 0, missed: [], jump: false,
     timeLeft: 0, timerId: null, advanceId: null, lastTick: 0
   };
 
@@ -617,15 +1118,19 @@
     game.advanceId = null;
   }
 
-  function startLevel(id) {
+  // opts.jump : niveau verrouillé joué directement (le réussir valide les niveaux requis)
+  function startLevel(id, opts = {}) {
     clearTimers();
     const level = levelById(id);
     Object.assign(game, {
       level, index: 0, score: 0, question: null, lastKey: null,
-      locked: false, hintShown: false, hintsUsed: 0, missed: []
+      locked: false, hintShown: false, hintsUsed: 0, missed: [],
+      jump: !!opts.jump && !isUnlocked(level)
     });
+    progress.tab = 'exercises';
+    saveProgress();
 
-    dom.gameGroup.textContent = `Niveau ${level.id} · ${level.group}`;
+    dom.gameGroup.textContent = `Niveau ${level.id} · ${level.group}${game.jump ? ' · passage direct' : ''}`;
     dom.gameTitle.textContent = level.title;
     dom.gameTip.textContent = level.tip;
     dom.statTimer.hidden = !level.chrono;
@@ -776,11 +1281,12 @@
     const level = game.level;
     const stars = starsFor(game.score);
     const wasUnlockedBefore = LEVELS.filter(isUnlocked).map((l) => l.id);
-    if (stars > (progress.stars[level.id] || 0)) {
-      progress.stars[level.id] = stars;
-      saveProgress();
-    }
-    const newlyUnlocked = LEVELS.filter((l) => isUnlocked(l) && !wasUnlockedBefore.includes(l.id));
+    let validated = [];
+    if (stars > 0 && game.jump) validated = validateRequirements(level);
+    if (stars > (progress.stars[level.id] || 0)) progress.stars[level.id] = stars;
+    saveProgress();
+    const newlyUnlocked = LEVELS.filter((l) => isUnlocked(l) && !wasUnlockedBefore.includes(l.id)
+      && l.id !== level.id && !validated.includes(l.id));
 
     dom.resultGroup.textContent = `Niveau ${level.id} · ${level.group}`;
     dom.resultTitle.textContent = level.title;
@@ -792,6 +1298,8 @@
     if (stars === 3) msg = 'Sans faute.';
     else if (stars > 0) msg = 'Niveau réussi.';
     else msg = `Il faut ${PASS_SCORE} bonnes réponses sur ${QUESTIONS_PER_LEVEL} pour réussir. Relis l’astuce et réessaie.`;
+    if (validated.length) msg += ` ${validated.length > 1 ? 'Niveaux validés' : 'Niveau validé'} : ${listFr(validated)}.`;
+    else if (game.jump && stars === 0) msg += ' Les niveaux précédents restent à faire, ou réessaie le passage direct.';
     if (newlyUnlocked.length) msg += ` Nouveau niveau débloqué : ${newlyUnlocked.map((l) => `${l.id} (${l.title})`).join(', ')}.`;
     if (game.hintsUsed) msg += ` Indices utilisés : ${game.hintsUsed}.`;
     dom.resultMessage.textContent = msg;
@@ -834,6 +1342,8 @@
     clearTimers();
     voiceStop();
     renderHome();
+    renderLessonList();
+    setTab(currentTab());
     showScreen('home');
   }
 
@@ -885,7 +1395,7 @@
 
   dom.btnHome.addEventListener('click', goHome);
   dom.btnMenu.addEventListener('click', goHome);
-  dom.btnRetry.addEventListener('click', () => startLevel(game.level.id));
+  dom.btnRetry.addEventListener('click', () => startLevel(game.level.id, { jump: game.jump }));
   dom.btnHint.addEventListener('click', showHint);
 
   dom.btnSound.addEventListener('click', () => {
@@ -907,15 +1417,22 @@
       return;
     }
     clearTimeout(resetTimer);
-    progress = Object.assign(defaultProgress(), { sound: progress.sound });
+    progress = Object.assign(defaultProgress(), { sound: progress.sound, voice: progress.voice });
     saveProgress();
     dom.btnReset.classList.remove('confirm');
     dom.btnReset.textContent = 'Réinitialiser la progression';
     renderHome();
+    renderLessonList();
   });
 
   document.addEventListener('keydown', (e) => {
-    if (currentScreen !== 'game' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (currentScreen === 'lesson') {
+      if (e.key === 'ArrowRight') nextSlide();
+      else if (e.key === 'ArrowLeft') prevSlide();
+      return;
+    }
+    if (currentScreen !== 'game') return;
     if (e.key >= '1' && e.key <= '7') {
       e.preventDefault();
       answer(Number(e.key) - 1);
@@ -929,6 +1446,7 @@
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
+      if (currentScreen === 'lesson') renderSlide();
       if (currentScreen === 'game' && game.question) {
         const answered = game.locked;
         renderStaff(game.question, answered ? {} : { hint: game.hintShown });
@@ -941,5 +1459,7 @@
   updateSoundButton();
   updateVoiceUI();
   renderHome();
+  renderLessonList();
+  setTab(currentTab());
   showScreen('home');
 })();

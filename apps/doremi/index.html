@@ -48,36 +48,42 @@
       <div class="hero card">
         <div>
           <h1 class="hero-title">Lis les notes à voix haute</h1>
-          <p class="hero-text">Une note apparaît sur la portée : dis son nom (do, ré, mi, fa, sol, la, si). Clé de sol, clé de fa, puis les deux.</p>
+          <p class="hero-text">Une note apparaît sur la portée : dis son nom (do, ré, mi, fa, sol, la, si). Commence par les leçons, ou va directement aux exercices.</p>
         </div>
       </div>
 
-      <p id="voice-notice" class="voice-notice"></p>
+      <div class="tabs" role="tablist" aria-label="Contenu">
+        <button id="tab-lessons" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-lessons">Leçons</button>
+        <button id="tab-exercises" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-exercises">Exercices</button>
+      </div>
 
-      <div id="level-grid" class="level-sections"></div>
+      <div id="panel-lessons" class="tab-panel" role="tabpanel" aria-labelledby="tab-lessons" hidden>
+        <div id="lesson-list" class="lesson-list"></div>
+      </div>
 
-      <details class="tip-card card">
-        <summary>
-          <span class="tip-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>
-          </span>
-          Astuce : le miroir du Do central
-        </summary>
-        <p>Le <strong>Do central</strong> se trouve sur une ligne supplémentaire, entre la portée de clé de sol et celle de clé de fa. Les notes situées à la même distance du Do se répondent en miroir :</p>
-        <p class="mirror-pairs"><span>Do &harr; Do</span><span>Ré &harr; Si</span><span>Mi &harr; La</span><span>Fa &harr; Sol</span></p>
-        <table class="mirror-table">
-          <thead>
-            <tr><th></th><th>Clé de sol<br><small>du bas vers le haut</small></th><th>Clé de fa<br><small>du haut vers le bas</small></th></tr>
-          </thead>
-          <tbody>
-            <tr><th>Lignes</th><td>Mi Sol Si Ré Fa</td><td>La Fa Ré Si Sol</td></tr>
-            <tr><th>Interlignes</th><td>Fa La Do Mi</td><td>Sol Mi Do La</td></tr>
-          </tbody>
-        </table>
-        <p>Repères : la clé de sol s’enroule autour de la 2<sup>e</sup> ligne (Sol). Les deux points de la clé de fa entourent la 4<sup>e</sup> ligne (Fa).</p>
-      </details>
+      <div id="panel-exercises" class="tab-panel" role="tabpanel" aria-labelledby="tab-exercises">
+        <p id="voice-notice" class="voice-notice"></p>
+        <p class="skip-notice">Déjà à l’aise ? Commence directement par la clé de fa, ou touche un niveau verrouillé pour le passer.</p>
+        <div id="level-grid" class="level-sections"></div>
+      </div>
 
       <button id="btn-reset" class="text-btn" type="button">Réinitialiser la progression</button>
+    </section>
+
+    <!-- Leçon -->
+    <section id="screen-lesson" class="screen" hidden>
+      <p id="lesson-eyebrow" class="eyebrow"></p>
+      <h2 id="lesson-title" class="game-title"></h2>
+      <div id="lesson-dots" class="lesson-dots" aria-hidden="true"></div>
+      <article class="lesson-card card" aria-live="polite">
+        <div id="lesson-figure" class="lesson-figure"></div>
+        <h3 id="slide-title" class="slide-title"></h3>
+        <div id="slide-body" class="slide-body"></div>
+      </article>
+      <div class="lesson-nav">
+        <button id="btn-prev-slide" class="chunky-btn secondary" type="button">Précédent</button>
+        <button id="btn-next-slide" class="chunky-btn primary" type="button">Suivant</button>
+      </div>
     </section>
 
     <!-- Jeu -->
@@ -139,5 +145,17 @@
       </div>
     </section>
   </main>
+
+  <dialog id="jump-dialog" class="jump-dialog">
+    <form method="dialog" class="jump-inner">
+      <p class="eyebrow">Passer directement</p>
+      <h3 id="jump-title" class="jump-title"></h3>
+      <p id="jump-text" class="jump-text"></p>
+      <div class="jump-actions">
+        <button id="jump-cancel" class="chunky-btn secondary" value="cancel">Annuler</button>
+        <button id="jump-go" class="chunky-btn primary" value="go">Essayer</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

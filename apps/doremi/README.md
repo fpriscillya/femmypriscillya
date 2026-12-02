@@ -7,6 +7,22 @@ Une note s'affiche sur la portée : on dit son nom à voix haute, le micro la re
 Les boutons restent disponibles si la voix ne fonctionne pas.
 HTML, CSS et JavaScript séparés, sans dépendance ni étape de build.
 
+## Leçons
+
+Onglet « Leçons » : 5 leçons courtes, illustrées (portées et clavier dessinés en SVG).
+
+1. À quoi sert une clé ? (portée sans clé, repère, origine des clés : lettres G et F)
+2. La clé de sol (ligne du Sol, lignes, interlignes)
+3. La clé de fa : pourquoi ? (sons graves, clé plus ancienne que la clé de sol, ligne du Fa)
+4. Le miroir et les deux mains (Do central, symétrie Sol/Fa, position des mains au piano, paires miroir)
+5. Les repères : trouver le Do (les 5 Do, règle de l'octave, compter depuis le Do, sauts de ligne en ligne)
+
+La dernière étape de chaque leçon mène au niveau d'exercice correspondant.
+Contenu modifiable dans le tableau `LESSONS` de `script.js`.
+
+Sources pour la partie historique : Larousse, article « clef » (encyclopédie de la musique) ;
+correspondance des octaves (Do3 = C4) : article « Clef (musique) ».
+
 ## Niveaux
 
 1. Clé de sol : les lignes
@@ -20,7 +36,9 @@ HTML, CSS et JavaScript séparés, sans dépendance ni étape de build.
 9. Défi chrono (60 secondes)
 
 Chaque niveau compte 12 notes ; 10 bonnes réponses débloquent le suivant.
-Les parcours clé de sol (1 à 3) et clé de fa (4 à 6) sont indépendants.
+Les parcours clé de sol (1 à 3) et clé de fa (4 à 6) sont indépendants : on peut commencer par la clé de fa.
+Passage direct : un niveau verrouillé peut être joué tout de suite. S'il est réussi, les niveaux
+qu'il demande sont validés (sauf le défi chrono, qui ne valide rien).
 La progression est enregistrée dans le navigateur (localStorage).
 
 ## Reconnaissance vocale
