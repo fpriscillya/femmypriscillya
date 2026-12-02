@@ -21,8 +21,8 @@
   const FEEDBACK_SERVICE_NAME = 'Google Forms';   // nom affiché aux enfants et aux parents
   const FEEDBACK_EMAIL = '';      // solution de repli : réponses envoyées par e-mail
   // Lien de dons (Ko-fi conseillé, ou GitHub Sponsors). Vide = « bientôt disponible » dans la fenêtre.
-  const SUPPORT_URL = '';         // ex. https://ko-fi.com/tonnom
-  const APP_VERSION = '1.1';
+  const SUPPORT_URL = 'https://github.com/sponsors/fpriscillya';   // page GitHub Sponsors (ou Ko-fi)
+  const APP_VERSION = '1.2';
 
   // ---------- Langues ----------
   const I18N = window.DOREMI_I18N;
@@ -39,7 +39,7 @@
   const STORAGE_KEY = 'lecture-notes-fr-v1';
   // Numéro de la fenêtre de confidentialité : l'augmenter quand son texte change,
   // pour qu'elle s'affiche de nouveau une fois chez tout le monde.
-  const PRIVACY_VERSION = 2;
+  const PRIVACY_VERSION = 3;
 
   // bottom : degré de la ligne du bas ; refLine / refStep : ligne repère de la clé
   const CLEFS = {
@@ -443,7 +443,7 @@
     screens: { home: $('screen-home'), lesson: $('screen-lesson'), game: $('screen-game'), result: $('screen-result') },
     btnHome: $('btn-home'), btnSound: $('btn-sound'), btnVoice: $('btn-voice'), btnReset: $('btn-reset'),
     btnLang: $('btn-lang'), langMenu: $('lang-menu'), btnPrivacy: $('btn-privacy'),
-    btnInstall: $('btn-install'), installCard: $('install-card'),
+    btnInstall: $('btn-install'), installCard: $('install-card'), browserTip: $('browser-tip'),
     installDialog: $('install-dialog'), installSteps: $('install-steps'),
     btnSupportOpen: $('btn-support-open'), supportDialog: $('support-dialog'),
     btnSupport: $('btn-support'), supportSoon: $('support-soon'),
@@ -1414,10 +1414,24 @@
   const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   let installPrompt = null;   // évènement gardé pour Chrome, Edge, Android
 
+  // Chrome (ordinateur, Android, iPhone) ou Safari : les deux navigateurs où l'installation
+  // et la voix fonctionnent. Les autres (DuckDuckGo, Firefox, Edge, Brave, Opera, Samsung…)
+  // reçoivent un conseil. Détection par l'identité du navigateur : approximative mais suffisante ici.
+  function isChromeOrSafari() {
+    const ua = navigator.userAgent;
+    const other = /Edg\/|EdgA\/|EdgiOS|OPR\/|Opera|SamsungBrowser|DuckDuckGo|Ddg\/|Firefox|FxiOS|YaBrowser|Vivaldi|UCBrowser/i;
+    if (other.test(ua) || navigator.brave) return false;
+    const chrome = /Chrome\/|CriOS\//.test(ua);
+    const safari = /Safari\//.test(ua) && /Version\//.test(ua) && !/Chrome|Chromium|CriOS/.test(ua);
+    return chrome || safari;
+  }
+  const showBrowserTip = () => !isStandalone() && (!isChromeOrSafari() || !voiceSupported);
+
   // Le bouton n'apparaît que si l'installation est possible :
   // proposition du navigateur (Chrome, Edge, Android) ou explications (iPhone, iPad).
   function updateInstallButton() {
     dom.installCard.hidden = isStandalone() || !(installPrompt || isIOS);
+    dom.browserTip.hidden = !showBrowserTip();
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -1603,8 +1617,9 @@
     dom.kbdHint.textContent = on ? U().kbdVoice : U().kbdKeys;
 
     if (!voiceSupported) {
-      dom.voiceNotice.className = 'voice-notice warn';
-      dom.voiceNotice.textContent = isIOS && isStandalone() ? U().voiceNoticeIosApp : U().voiceNoticeNone;
+      const tipShown = !isStandalone() && typeof showBrowserTip === 'function' && showBrowserTip();
+      dom.voiceNotice.className = tipShown ? 'voice-notice' : 'voice-notice warn';
+      dom.voiceNotice.textContent = isIOS && isStandalone() ? U().voiceNoticeIosApp : tipShown ? '' : U().voiceNoticeNone;
     } else {
       dom.voiceNotice.className = 'voice-notice';
       dom.voiceNotice.textContent = on ? U().voiceNoticeOn : U().voiceNoticeOff;

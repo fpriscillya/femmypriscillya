@@ -75,6 +75,13 @@ Remarques :
 - Le texte dit « open source » : ajouter un fichier `LICENSE` au dépôt (par exemple MIT) pour que ce soit vrai.
 - Icône du cœur : Lucide (licence ISC).
 
+## Navigateurs
+
+- doremi s'ouvre dans tous les navigateurs récents ; leçons et boutons fonctionnent partout.
+- Installation et réponse à la voix : Google Chrome (ordinateur, Android) ou Safari (iPhone, iPad).
+- Dans les autres navigateurs (DuckDuckGo, Firefox, Edge, Brave, Opera, Samsung Internet…), un conseil
+  s'affiche en haut de l'accueil. Détection approximative, d'après l'identité du navigateur.
+
 ## Langues
 
 - Français (do ré mi), anglais (C D E F G A B), allemand (C D E F G A **H** : en allemand, le si s'appelle H),
