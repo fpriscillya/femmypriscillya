@@ -192,21 +192,33 @@ svg { display: block; }
 .site-footer { margin-top: 30px; }
 .home-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 22px; margin-top: 20px; }
 
-/* Carte « Soutenir doremi » */
-.support-card {
-  padding: 18px 18px 16px;
-  background: var(--ink-2);
+/* Fenêtre « Soutenir doremi » */
+.support-dialog {
+  width: min(92vw, 440px);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 0;
+  border: none;
   border-radius: var(--radius);
-  text-align: center;
+  background: var(--ink-2);
+  color: var(--cream);
 }
+.support-dialog::backdrop { background: rgba(24, 16, 13, 0.8); }
+.support-inner { padding: 22px 20px 18px; text-align: center; }
 .support-brand {
-  margin: 0;
-  padding-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--ink-3);
-  font-size: 1.4rem;
-  font-weight: 900;
-  letter-spacing: -0.02em;
 }
+.support-logo { width: 48px; height: 48px; }
+.support-brand .brand-name { font-size: 1.7rem; }
+#support-title:focus { outline: none; }
+.support-btn.is-disabled { opacity: 0.45; cursor: default; pointer-events: none; }
+.support-soon { margin: 10px 0 0; font-size: 0.88rem; font-weight: 800; color: var(--yellow); }
+.support-close { width: 100%; margin-top: 14px; background: var(--ink-3); color: var(--cream); }
 .support-icon { display: inline-block; margin-top: 16px; }
 .support-icon svg {
   width: 30px;
@@ -365,7 +377,6 @@ svg { display: block; }
 .tab[aria-selected="true"] { background: var(--cream); color: var(--ink); }
 .tab:hover:not([aria-selected="true"]) { color: var(--cream); }
 
-.skip-notice { margin: -10px 0 22px; font-size: 0.85rem; font-weight: 600; color: var(--muted-on-ink); text-align: center; }
 
 .lesson-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .lesson-list .level-card { flex-direction: row; text-align: left; padding: 14px 16px; gap: 14px; }

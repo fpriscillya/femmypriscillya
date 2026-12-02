@@ -36,9 +36,10 @@ toutes les icônes s'en déduisent. Les icônes et captures actuelles sont provi
 
 ## Avis des utilisateurs (questionnaire à visages)
 
-Le lien « Donne ton avis » (bas de l'accueil) ouvre 4 questions avec une échelle de 5 visages
+Le lien « Donne ton avis » (bas de l'accueil, toujours visible) ouvre 4 questions avec une échelle de 5 visages
 (du plus triste au plus content) et un commentaire facultatif. Rien n'est demandé sur l'enfant.
-Les réponses partent vers un formulaire Google. Le lien reste caché tant que rien n'est configuré.
+Les réponses partent vers un formulaire Google. Tant que rien n'est configuré, le bouton « Envoyer » est
+inactif et l'app affiche « L'envoi des réponses arrive bientôt ».
 
 1. Créer un formulaire sur forms.google.com.
    - Paramètres > Réponses : ne pas collecter les adresses e-mail, ne pas limiter à une réponse
@@ -61,7 +62,8 @@ Remarques :
 
 ## Soutenir doremi (dons)
 
-- Carte « Soutenir doremi » au bas de l'accueil, adressée aux adultes. Cachée tant que `SUPPORT_URL` est vide.
+- Lien « Soutenir doremi » au bas de l'accueil : il ouvre une fenêtre (logo, texte pour les adultes, bouton de don).
+  Tant que `SUPPORT_URL` est vide, le bouton est inactif et la fenêtre indique « Le lien de soutien arrive bientôt ».
 - Conseillé : Ko-fi (dons ponctuels sans frais Ko-fi, donateurs sans compte, argent versé sur PayPal ou Stripe).
 - GitHub Sponsors : sans frais pour les dons de comptes personnels, mais le donateur doit avoir un compte GitHub.
   Pour afficher un bouton « Sponsor » sur la page du dépôt GitHub, créer `.github/FUNDING.yml` à la racine du dépôt :

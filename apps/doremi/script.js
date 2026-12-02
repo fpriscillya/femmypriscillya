@@ -10,7 +10,7 @@
   // ---------- Réglages à modifier ----------
   // Questionnaire « Donne ton avis » (4 questions à visages + commentaire).
   // Réponses envoyées à un formulaire Google : voir README, « Avis des utilisateurs ».
-  // Tant que action ET FEEDBACK_EMAIL sont vides, le lien « Donne ton avis » reste caché.
+  // Tant que action ET FEEDBACK_EMAIL sont vides, le questionnaire s'ouvre mais l'envoi est « bientôt disponible ».
   const FEEDBACK_GOOGLE_FORM = {
     action: '',     // https://docs.google.com/forms/d/e/XXXX/formResponse
     q1: '', q2: '', q3: '', q4: '',   // entry.123456789 de chaque question (échelle 1 à 5)
@@ -20,7 +20,7 @@
   };
   const FEEDBACK_SERVICE_NAME = 'Google Forms';   // nom affiché aux enfants et aux parents
   const FEEDBACK_EMAIL = '';      // solution de repli : réponses envoyées par e-mail
-  // Lien de dons (Ko-fi conseillé, ou GitHub Sponsors). Vide = carte « Soutenir doremi » cachée.
+  // Lien de dons (Ko-fi conseillé, ou GitHub Sponsors). Vide = « bientôt disponible » dans la fenêtre.
   const SUPPORT_URL = '';         // ex. https://ko-fi.com/tonnom
   const APP_VERSION = '1.1';
 
@@ -445,7 +445,8 @@
     btnLang: $('btn-lang'), langMenu: $('lang-menu'), btnPrivacy: $('btn-privacy'),
     btnInstall: $('btn-install'), installCard: $('install-card'),
     installDialog: $('install-dialog'), installSteps: $('install-steps'),
-    supportCard: $('support-card'), btnSupport: $('btn-support'),
+    btnSupportOpen: $('btn-support-open'), supportDialog: $('support-dialog'),
+    btnSupport: $('btn-support'), supportSoon: $('support-soon'),
     btnFeedback: $('btn-feedback'), feedbackDialog: $('feedback-dialog'), likert: $('likert'),
     fbComment: $('fb-comment'), fbStatus: $('fb-status'), fbSend: $('fb-send'), fbOutside: $('fb-outside'),
     tabLessons: $('tab-lessons'), tabExercises: $('tab-exercises'),
@@ -1374,7 +1375,10 @@
     renderHome();
     renderLessonList();
     if (dom.privacyDialog.open) renderPrivacy();
-    if (dom.feedbackDialog.open) renderLikert();
+    if (dom.feedbackDialog.open) {
+      renderLikert();
+      if (!feedbackConfigured()) setFbStatus(U().feedbackSoon, '');
+    }
 
     if (currentScreen === 'lesson') renderSlide();
     if (currentScreen === 'game' && game.question) {
@@ -1488,11 +1492,12 @@
         const fs = input.closest('fieldset');
         fs.classList.add('has-value');
         fs.querySelectorAll('.likert-option').forEach((l) => l.classList.toggle('is-selected', l.contains(input)));
-        dom.fbStatus.textContent = '';
+        if (feedbackConfigured()) dom.fbStatus.textContent = '';
       });
     });
     dom.fbComment.placeholder = U().commentPlaceholder;
-    dom.fbOutside.textContent = FEEDBACK_GOOGLE_FORM.action ? U().feedbackOutsideForm(FEEDBACK_SERVICE_NAME) : U().feedbackOutsideEmail;
+    dom.fbOutside.textContent = FEEDBACK_GOOGLE_FORM.action ? U().feedbackOutsideForm(FEEDBACK_SERVICE_NAME)
+      : FEEDBACK_EMAIL ? U().feedbackOutsideEmail : '';
   }
 
   function resetFeedback() {
@@ -1500,7 +1505,9 @@
     dom.fbComment.value = '';
     dom.fbStatus.textContent = '';
     dom.fbStatus.className = 'fb-status';
-    dom.fbSend.disabled = false;
+    // Pas encore relié à un formulaire : on peut répondre, mais pas encore envoyer
+    dom.fbSend.disabled = !feedbackConfigured();
+    if (!feedbackConfigured()) setFbStatus(U().feedbackSoon, '');
   }
 
   function openFeedback() {
@@ -1515,6 +1522,7 @@
   }
 
   async function sendFeedback() {
+    if (!feedbackConfigured()) return;
     const comment = dom.fbComment.value.trim();
     const answered = Object.keys(fbAnswers).length;
     if (!answered && !comment) { setFbStatus(U().feedbackNeedOne, 'warn'); return; }
@@ -1549,13 +1557,25 @@
     window.location.href = href;
   }
 
-  dom.btnFeedback.hidden = !feedbackConfigured();
   dom.btnFeedback.addEventListener('click', openFeedback);
   dom.fbSend.addEventListener('click', sendFeedback);
 
   // ---------- Soutenir doremi ----------
-  dom.supportCard.hidden = !SUPPORT_URL;
-  dom.btnSupport.href = SUPPORT_URL || '#';
+  function openSupport() {
+    if (SUPPORT_URL) {
+      dom.btnSupport.href = SUPPORT_URL;
+      dom.btnSupport.removeAttribute('aria-disabled');
+      dom.btnSupport.classList.remove('is-disabled');
+    } else {
+      // Lien pas encore renseigné : bouton inactif + « bientôt »
+      dom.btnSupport.removeAttribute('href');
+      dom.btnSupport.setAttribute('aria-disabled', 'true');
+      dom.btnSupport.classList.add('is-disabled');
+    }
+    dom.supportSoon.hidden = !!SUPPORT_URL;
+    if (typeof dom.supportDialog.showModal === 'function') dom.supportDialog.showModal();
+  }
+  dom.btnSupportOpen.addEventListener('click', openSupport);
 
   // ---------- Événements ----------
   function goHome() {
