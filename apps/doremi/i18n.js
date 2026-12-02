@@ -80,7 +80,6 @@ window.DOREMI_I18N = (() => {
       statNote: (i, n) => `Note ${i} / ${n}`,
       statCorrect: (n) => `${n} juste${n > 1 ? 's' : ''}`,
       statChrono: (n) => `${n} bonne${n > 1 ? 's' : ''}`,
-      metaLocked: 'Verrouillé, tu peux le passer',
       metaNotes: (n) => `${n} notes`, metaSeconds: (n) => `${n} secondes`, metaRecord: (n) => `Record ${n} notes`,
       sectionDone: (d, t) => `${d} / ${t} terminé${d > 1 ? 's' : ''}`,
       starsAria: (n) => `${n} étoile${n > 1 ? 's' : ''} sur 3`,
@@ -158,7 +157,6 @@ window.DOREMI_I18N = (() => {
       feedbackBody: (v, lines, c) => `${lines}\n\nUn mot de plus\n${c}\n\n(doremi ${v}, en français)`
     },
     privacy: {
-      eyebrow: 'Bienvenue sur doremi',
       title: 'Salut, little musician !',
       intro: 'doremi est là pour t’aider à apprendre à lire les notes. Ici, rien n’est enregistré et rien n’est collecté.',
       points: [
@@ -307,7 +305,6 @@ window.DOREMI_I18N = (() => {
       statNote: (i, n) => `Note ${i} / ${n}`,
       statCorrect: (n) => `${n} right`,
       statChrono: (n) => `${n} right`,
-      metaLocked: 'Locked, but you can skip to it',
       metaNotes: (n) => `${n} notes`, metaSeconds: (n) => `${n} seconds`, metaRecord: (n) => `Best ${n} notes`,
       sectionDone: (d, t) => `${d} / ${t} done`,
       starsAria: (n) => `${n} star${n > 1 ? 's' : ''} out of 3`,
@@ -385,7 +382,6 @@ window.DOREMI_I18N = (() => {
       feedbackBody: (v, lines, c) => `${lines}\n\nAnything else\n${c}\n\n(doremi ${v}, in English)`
     },
     privacy: {
-      eyebrow: 'Welcome to doremi',
       title: 'Hey, little musician!',
       intro: 'doremi is here to help you learn to read music. Nothing is recorded and nothing is collected.',
       points: [
@@ -534,7 +530,6 @@ window.DOREMI_I18N = (() => {
       statNote: (i, n) => `Note ${i} / ${n}`,
       statCorrect: (n) => `${n} richtig`,
       statChrono: (n) => `${n} richtig`,
-      metaLocked: 'Gesperrt, du kannst es überspringen',
       metaNotes: (n) => `${n} Noten`, metaSeconds: (n) => `${n} Sekunden`, metaRecord: (n) => `Rekord ${n} Noten`,
       sectionDone: (d, t) => `${d} / ${t} geschafft`,
       starsAria: (n) => `${n} von 3 Sternen`,
@@ -612,7 +607,6 @@ window.DOREMI_I18N = (() => {
       feedbackBody: (v, lines, c) => `${lines}\n\nNoch etwas\n${c}\n\n(doremi ${v}, auf Deutsch)`
     },
     privacy: {
-      eyebrow: 'Willkommen bei doremi',
       title: 'Hallo, little musician!',
       intro: 'doremi hilft dir, Noten lesen zu lernen. Hier wird nichts aufgenommen und nichts gesammelt.',
       points: [
@@ -761,7 +755,6 @@ window.DOREMI_I18N = (() => {
       statNote: (i, n) => `Not ${i} / ${n}`,
       statCorrect: (n) => `${n} benar`,
       statChrono: (n) => `${n} benar`,
-      metaLocked: 'Terkunci, tapi kamu bisa melompat ke sini',
       metaNotes: (n) => `${n} not`, metaSeconds: (n) => `${n} detik`, metaRecord: (n) => `Rekor ${n} not`,
       sectionDone: (d, t) => `${d} / ${t} selesai`,
       starsAria: (n) => `${n} dari 3 bintang`,
@@ -839,7 +832,6 @@ window.DOREMI_I18N = (() => {
       feedbackBody: (v, lines, c) => `${lines}\n\nAda lagi\n${c}\n\n(doremi ${v}, Bahasa Indonesia)`
     },
     privacy: {
-      eyebrow: 'Selamat datang di doremi',
       title: 'Halo, Musisi Cilik!',
       intro: 'doremi ada untuk membantumu belajar membaca not. Di sini tidak ada yang direkam dan tidak ada data yang dikumpulkan.',
       points: [

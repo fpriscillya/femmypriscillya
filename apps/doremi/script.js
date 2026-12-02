@@ -23,7 +23,7 @@
   const FEEDBACK_EMAIL = '';      // solution de repli : réponses envoyées par e-mail
   // Lien de dons (Ko-fi conseillé, ou GitHub Sponsors). Vide = « bientôt disponible » dans la fenêtre.
   const SUPPORT_URL = 'https://ko-fi.com/mamoiselle';   // page Ko-fi (ou GitHub Sponsors)
-  const APP_VERSION = '1.10';
+  const APP_VERSION = '1.11';
   // Compteur de visites GoatCounter (sans cookie, sans identifiant). Vide = aucun comptage.
   // Mettre seulement le code choisi sur goatcounter.com : 'doremi' pour https://doremi.goatcounter.com
   const GOATCOUNTER_CODE = 'agentp';
@@ -509,7 +509,7 @@
     lessonNav: $('lesson-nav'),
     jumpDialog: $('jump-dialog'), jumpTitle: $('jump-title'), jumpText: $('jump-text'),
     langDialog: $('lang-dialog'), langPick: $('lang-pick'),
-    privacyDialog: $('privacy-dialog'), privacyLangs: $('privacy-langs'), privacyEyebrow: $('privacy-eyebrow'),
+    privacyDialog: $('privacy-dialog'), privacyLangs: $('privacy-langs'),
     privacyTitle: $('privacy-title'), privacyIntro: $('privacy-intro'), privacyPoints: $('privacy-points'),
     privacyParentsTitle: $('privacy-parents-title'), privacyParents: $('privacy-parents'), privacyOk: $('privacy-ok'),
     voiceNotice: $('voice-notice'), voiceBar: $('voice-bar'), micStatus: $('mic-status'),
@@ -596,7 +596,7 @@
     btn.className = 'level-card' + (unlocked ? '' : ' is-locked');
 
     let meta;
-    if (!unlocked) meta = U().metaLocked;
+    if (!unlocked) meta = '';   // niveau verrouillé : le cadenas suffit
     else if (level.chrono) meta = progress.chronoBest ? U().metaRecord(progress.chronoBest) : U().metaSeconds(CHRONO_SECONDS);
     else if (progress.stars[level.id]) meta = starsHTML(progress.stars[level.id]);
     else meta = U().metaNotes(QUESTIONS_PER_LEVEL);
@@ -606,7 +606,7 @@
       <span class="level-badge">${badge}</span>
       <span class="level-text">
         <span class="level-name">${levelTitle(level)}</span>
-        <span class="level-meta">${meta}</span>
+        ${meta ? `<span class="level-meta">${meta}</span>` : ''}
       </span>`;
     btn.setAttribute('aria-label', U().levelAria(level.id, levelTitle(level)) + (unlocked ? '' : U().lockedAria));
     btn.addEventListener('click', () => (unlocked ? startLevel(level.id) : openJump(level)));
@@ -1354,7 +1354,6 @@
   // ---------- Confidentialité ----------
   function renderPrivacy() {
     const P = T().privacy;
-    dom.privacyEyebrow.textContent = P.eyebrow;
     dom.privacyTitle.textContent = P.title;
     dom.privacyIntro.textContent = statsOn() ? P.introCounted : P.intro;
     dom.privacyPoints.innerHTML = P.points.map((p) => `<li><span class="privacy-check" aria-hidden="true">${ICONS.check}</span><span>${p}</span></li>`).join('');
