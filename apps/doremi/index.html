@@ -58,11 +58,23 @@
           <h1 class="hero-title" data-i18n="heroTitle"></h1>
           <p class="hero-text" data-i18n="heroText"></p>
           <p class="hero-tagline" data-i18n="tagline"></p>
-          <button id="btn-install" class="chunky-btn primary small install-btn" type="button" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>
-            <span data-i18n="installBtn"></span>
-          </button>
         </div>
+      </div>
+
+      <div id="install-card" class="install-card" hidden>
+        <div class="install-card-head">
+          <span class="install-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+          </span>
+          <div>
+            <p class="install-card-title" data-i18n="installCardTitle"></p>
+            <p class="install-card-text" data-i18n="installCardText"></p>
+          </div>
+        </div>
+        <button id="btn-install" class="chunky-btn primary install-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M7.5 10L12 14.5 16.5 10M5 19.5h14"/></svg>
+          <span data-i18n="installBtn"></span>
+        </button>
       </div>
 
       <div class="tabs" role="tablist" data-i18n-label="tabsAria">
@@ -80,11 +92,25 @@
         <div id="level-grid" class="level-sections"></div>
       </div>
 
-      <div class="home-footer">
-        <button id="btn-feedback" class="text-btn" type="button" data-i18n="feedbackLink" hidden></button>
-        <button id="btn-privacy" class="text-btn" type="button" data-i18n="privacyLink"></button>
-        <button id="btn-reset" class="text-btn" type="button"></button>
-      </div>
+      <footer class="site-footer">
+        <section id="support-card" class="support-card" hidden>
+          <p class="support-brand" aria-hidden="true"><span class="c-do">do</span><span class="c-re">re</span><span class="c-mi">mi</span></p>
+          <span class="support-icon" aria-hidden="true">
+            <!-- icône « heart-handshake » de Lucide (licence ISC, lucide.dev) -->
+            <svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66"/><path d="m18 15-2-2"/><path d="m15 18-2-2"/></svg>
+          </span>
+          <p class="support-eyebrow" data-i18n="supportEyebrow"></p>
+          <h2 class="support-title" data-i18n="supportTitle"></h2>
+          <p class="support-text" data-i18n="supportText"></p>
+          <a id="btn-support" class="chunky-btn primary support-btn" target="_blank" rel="noopener noreferrer" data-i18n="supportBtn"></a>
+          <p class="support-note" data-i18n="supportNote"></p>
+        </section>
+        <div class="home-footer">
+          <button id="btn-feedback" class="text-btn" type="button" data-i18n="feedbackLink" hidden></button>
+          <button id="btn-privacy" class="text-btn" type="button" data-i18n="privacyLink"></button>
+          <button id="btn-reset" class="text-btn" type="button"></button>
+        </div>
+      </footer>
     </section>
 
     <!-- Leçon -->
@@ -190,18 +216,21 @@
     </form>
   </dialog>
 
-  <!-- Donner son avis -->
-  <dialog id="feedback-dialog" class="jump-dialog">
+  <!-- Donner son avis : questionnaire à 5 visages (échelle de Likert) -->
+  <dialog id="feedback-dialog" class="jump-dialog feedback-dialog" aria-labelledby="fb-title">
     <form method="dialog" class="jump-inner">
-      <h3 class="jump-title" data-i18n="feedbackTitle"></h3>
+      <h3 id="fb-title" class="jump-title" data-i18n="feedbackTitle" tabindex="-1" autofocus></h3>
       <p class="jump-text" data-i18n="feedbackText"></p>
+      <div id="likert" class="likert"></div>
+      <label class="fb-comment-label" for="fb-comment" data-i18n="commentLabel"></label>
+      <textarea id="fb-comment" class="fb-comment" rows="3" maxlength="500"></textarea>
       <p class="feedback-safety" data-i18n="feedbackSafety"></p>
+      <p id="fb-status" class="fb-status" aria-live="polite"></p>
       <div class="feedback-actions">
-        <a id="feedback-form" class="chunky-btn primary" target="_blank" rel="noopener noreferrer" data-i18n="feedbackForm" hidden></a>
-        <a id="feedback-email" class="chunky-btn primary" data-i18n="feedbackEmail" hidden></a>
+        <button id="fb-send" class="chunky-btn primary" type="button" data-i18n="send"></button>
         <button class="chunky-btn secondary" value="close" data-i18n="close"></button>
       </div>
-      <p class="feedback-outside" data-i18n="feedbackOutside"></p>
+      <p id="fb-outside" class="feedback-outside"></p>
     </form>
   </dialog>
 

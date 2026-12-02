@@ -4,7 +4,7 @@
  * apparaît donc au 2e lancement. Changer VERSION force un nettoyage complet du cache.
  * Rien d'autre n'est stocké : uniquement les fichiers de l'app.
  */
-const VERSION = 'doremi-v2';
+const VERSION = 'doremi-v3';
 
 // Fichiers indispensables (l'installation échoue s'il en manque un)
 const CORE = [

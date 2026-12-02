@@ -189,7 +189,46 @@ svg { display: block; }
 .game-actions .chunky-btn.secondary { background: var(--ink-2); color: var(--cream); }
 .chunky-btn.small { padding: 8px 14px; font-size: 0.82rem; }
 
-.home-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 22px; margin-top: 30px; }
+.site-footer { margin-top: 30px; }
+.home-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 22px; margin-top: 20px; }
+
+/* Carte « Soutenir doremi » */
+.support-card {
+  padding: 18px 18px 16px;
+  background: var(--ink-2);
+  border-radius: var(--radius);
+  text-align: center;
+}
+.support-brand {
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink-3);
+  font-size: 1.4rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.support-icon { display: inline-block; margin-top: 16px; }
+.support-icon svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.support-eyebrow {
+  margin: 6px 0 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted-on-ink);
+}
+.support-title { margin: 4px 0 8px; font-size: 1.1rem; font-weight: 900; color: var(--cream); }
+.support-text { margin: 0 auto 16px; max-width: 520px; font-size: 0.9rem; font-weight: 600; color: var(--muted-on-ink); }
+.support-btn { width: 100%; text-decoration: none; }
+.support-note { margin: 10px 0 0; font-size: 0.82rem; font-weight: 600; color: var(--muted-on-ink); }
 .text-btn {
   display: block;
   margin: 0;
@@ -636,7 +675,27 @@ svg { display: block; }
 .jump-actions .chunky-btn { flex: 1; }
 
 /* Installation */
-.install-btn { margin-top: 14px; }
+/* Carte « Emporte doremi partout ! » */
+.install-card {
+  margin: 0 0 14px;
+  padding: 16px;
+  background: var(--ink-2);
+  border-radius: var(--radius);
+}
+.install-card-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.install-card-icon svg {
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.install-card-title { margin: 0; font-weight: 900; color: var(--cream); }
+.install-card-text { margin: 2px 0 0; font-size: 0.88rem; font-weight: 600; color: var(--muted-on-ink); }
+.install-btn { width: 100%; }
 .install-steps { margin: 0 0 12px; padding-left: 22px; font-weight: 700; }
 .install-steps li { margin-bottom: 8px; }
 .share-icon {
@@ -659,6 +718,42 @@ svg { display: block; }
   font-weight: 700;
   color: var(--muted-on-cream);
 }
+
+/* Avis : questionnaire à visages */
+.feedback-dialog { max-height: 92vh; overflow-y: auto; }
+.likert { display: grid; gap: 14px; margin-top: 14px; }
+.likert-q { margin: 0; padding: 0; border: none; min-width: 0; }
+.likert-q legend { padding: 0; margin-bottom: 6px; font-weight: 800; }
+.likert-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.likert-option { position: relative; display: grid; place-items: center; cursor: pointer; }
+.likert-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.likert-option svg { width: 44px; height: 44px; transition: transform 0.12s, opacity 0.15s; }
+.face-eye { fill: var(--ink); }
+.face-mouth { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+/* Une fois une réponse choisie : visage choisi plus grand, les autres atténués (pas d'anneau) */
+.likert-q.has-value .likert-option svg { opacity: 0.35; }
+.likert-q.has-value .likert-option.is-selected svg { opacity: 1; transform: scale(1.18); }
+.likert-option:hover svg { opacity: 1; }
+.likert-option input:focus-visible + svg { outline: 3px solid var(--orange); outline-offset: 2px; border-radius: 50%; }
+.likert-ends { display: flex; justify-content: space-between; margin-top: 4px; font-size: 0.72rem; font-weight: 700; color: var(--muted-on-cream); }
+.fb-comment-label { display: block; margin-top: 16px; font-weight: 800; }
+.fb-comment {
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  background: var(--cream-light);
+  border: 2px solid var(--cream-edge);
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  resize: vertical;
+}
+.fb-comment:focus { outline: none; border-color: var(--orange); }
+.fb-status { min-height: 1.2em; margin: 10px 0 0; font-weight: 800; font-size: 0.9rem; }
+.fb-status.ok { color: var(--orange-dark); }
+.fb-status.warn { color: var(--pink-dark); }
+#fb-title:focus { outline: none; }
 
 /* Avis */
 .feedback-safety {

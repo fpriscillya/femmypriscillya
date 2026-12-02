@@ -12,7 +12,7 @@ HTML, CSS et JavaScript séparés, sans dépendance ni étape de build.
 - `manifest.webmanifest` : nom, couleurs, icônes, captures d'écran.
 - `sw.js` : garde les fichiers de l'app sur l'appareil pour qu'elle marche sans Internet
   (la voix dans Chrome a toujours besoin d'Internet ; les boutons marchent hors ligne).
-- Bouton « Installer doremi » sur l'accueil : il n'apparaît que si l'installation est possible.
+- Carte « Emporte doremi partout ! » avec le bouton « Installer doremi » : visible seulement si l'installation est possible.
   Chrome, Edge et Android : fenêtre d'installation du navigateur. iPhone et iPad : explications
   (Partager, puis « Sur l'écran d'accueil »). Firefox ordinateur ne permet pas l'installation.
 - Attention iPhone/iPad : dans l'app installée, la reconnaissance vocale de Safari peut ne pas
@@ -34,14 +34,44 @@ HTML, CSS et JavaScript séparés, sans dépendance ni étape de build.
 Le plus simple : une image source carrée de 1024×1024, logo centré dans le cercle de 80 %, fond plein ;
 toutes les icônes s'en déduisent. Les icônes et captures actuelles sont provisoires (générées à partir de `icon.svg`).
 
-## Avis des utilisateurs
+## Avis des utilisateurs (questionnaire à visages)
 
-- En haut de `script.js` : `FEEDBACK_FORM_URL` (lien d'un formulaire en ligne) et/ou `FEEDBACK_EMAIL`.
-- Tant que les deux sont vides, le bouton « Donner mon avis » est caché.
-- L'e-mail est prérempli (ce qui marche, ce qui ne marche pas, une idée, version et langue) ; rien sur l'enfant.
-- Le formulaire et l'e-mail sont des services extérieurs : la fenêtre de confidentialité l'indique
-  automatiquement quand l'un des deux est renseigné. Conseil : un formulaire sans connexion, qui ne
-  demande ni nom ni e-mail.
+Le lien « Donne ton avis » (bas de l'accueil) ouvre 4 questions avec une échelle de 5 visages
+(du plus triste au plus content) et un commentaire facultatif. Rien n'est demandé sur l'enfant.
+Les réponses partent vers un formulaire Google. Le lien reste caché tant que rien n'est configuré.
+
+1. Créer un formulaire sur forms.google.com.
+   - Paramètres > Réponses : ne pas collecter les adresses e-mail, ne pas limiter à une réponse
+     (cela imposerait une connexion Google).
+2. Ajouter, dans cet ordre :
+   - 4 questions « Échelle linéaire » de 1 à 5 (mêmes phrases que dans l'app) ;
+   - 1 question « Paragraphe » pour le commentaire ;
+   - facultatif : 2 questions « Réponse courte » pour la langue et la version.
+3. Menu ⋮ > « Obtenir le lien prérempli » : remplir n'importe quoi, puis « Obtenir le lien ».
+   Le lien contient `entry.123456789=...` pour chaque question : ce sont les identifiants.
+4. Adresse d'envoi : l'adresse du formulaire, en remplaçant la fin `/viewform` par `/formResponse`.
+5. Recopier le tout en haut de `script.js`, dans `FEEDBACK_GOOGLE_FORM`, puis augmenter `PRIVACY_VERSION`.
+6. Tester : répondre depuis l'app, puis vérifier l'onglet « Réponses » du formulaire.
+
+Remarques :
+- Cet envoi direct vers Google Forms est très utilisé mais n'est pas documenté par Google : il peut
+  changer. L'app ne peut pas vérifier la réception (elle sait seulement si la connexion a marché).
+- Solution de repli sans Google : `FEEDBACK_EMAIL` (les réponses sont mises dans un e-mail prérempli).
+- Les résultats arrivent dans Google Sheets (bouton « Lier à Sheets ») : moyenne par question, par langue.
+
+## Soutenir doremi (dons)
+
+- Carte « Soutenir doremi » au bas de l'accueil, adressée aux adultes. Cachée tant que `SUPPORT_URL` est vide.
+- Conseillé : Ko-fi (dons ponctuels sans frais Ko-fi, donateurs sans compte, argent versé sur PayPal ou Stripe).
+- GitHub Sponsors : sans frais pour les dons de comptes personnels, mais le donateur doit avoir un compte GitHub.
+  Pour afficher un bouton « Sponsor » sur la page du dépôt GitHub, créer `.github/FUNDING.yml` à la racine du dépôt :
+  ```
+  ko_fi: ton-nom-ko-fi
+  github: ton-pseudo-github
+  ```
+- Après avoir renseigné le lien, augmenter `PRIVACY_VERSION` (la fenêtre de confidentialité mentionne alors les dons).
+- Le texte dit « open source » : ajouter un fichier `LICENSE` au dépôt (par exemple MIT) pour que ce soit vrai.
+- Icône du cœur : Lucide (licence ISC).
 
 ## Langues
 

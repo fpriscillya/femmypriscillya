@@ -8,11 +8,21 @@
   'use strict';
 
   // ---------- Réglages à modifier ----------
-  // Avis des utilisateurs : remplir l'un ou l'autre (ou les deux) pour afficher « Donner mon avis ».
-  // Tant que les deux sont vides, le bouton reste caché.
-  const FEEDBACK_FORM_URL = '';   // lien d'un formulaire en ligne (sans connexion ni e-mail demandé)
-  const FEEDBACK_EMAIL = '';      // adresse e-mail qui reçoit les avis
-  const APP_VERSION = '1.0';      // affichée dans l'e-mail d'avis
+  // Questionnaire « Donne ton avis » (4 questions à visages + commentaire).
+  // Réponses envoyées à un formulaire Google : voir README, « Avis des utilisateurs ».
+  // Tant que action ET FEEDBACK_EMAIL sont vides, le lien « Donne ton avis » reste caché.
+  const FEEDBACK_GOOGLE_FORM = {
+    action: '',     // https://docs.google.com/forms/d/e/XXXX/formResponse
+    q1: '', q2: '', q3: '', q4: '',   // entry.123456789 de chaque question (échelle 1 à 5)
+    comment: '',    // entry.… du commentaire
+    lang: '',       // entry.… de la langue (facultatif)
+    version: ''     // entry.… de la version (facultatif)
+  };
+  const FEEDBACK_SERVICE_NAME = 'Google Forms';   // nom affiché aux enfants et aux parents
+  const FEEDBACK_EMAIL = '';      // solution de repli : réponses envoyées par e-mail
+  // Lien de dons (Ko-fi conseillé, ou GitHub Sponsors). Vide = carte « Soutenir doremi » cachée.
+  const SUPPORT_URL = '';         // ex. https://ko-fi.com/tonnom
+  const APP_VERSION = '1.1';
 
   // ---------- Langues ----------
   const I18N = window.DOREMI_I18N;
@@ -433,9 +443,11 @@
     screens: { home: $('screen-home'), lesson: $('screen-lesson'), game: $('screen-game'), result: $('screen-result') },
     btnHome: $('btn-home'), btnSound: $('btn-sound'), btnVoice: $('btn-voice'), btnReset: $('btn-reset'),
     btnLang: $('btn-lang'), langMenu: $('lang-menu'), btnPrivacy: $('btn-privacy'),
-    btnInstall: $('btn-install'), installDialog: $('install-dialog'), installSteps: $('install-steps'),
-    btnFeedback: $('btn-feedback'), feedbackDialog: $('feedback-dialog'),
-    feedbackForm: $('feedback-form'), feedbackEmail: $('feedback-email'),
+    btnInstall: $('btn-install'), installCard: $('install-card'),
+    installDialog: $('install-dialog'), installSteps: $('install-steps'),
+    supportCard: $('support-card'), btnSupport: $('btn-support'),
+    btnFeedback: $('btn-feedback'), feedbackDialog: $('feedback-dialog'), likert: $('likert'),
+    fbComment: $('fb-comment'), fbStatus: $('fb-status'), fbSend: $('fb-send'), fbOutside: $('fb-outside'),
     tabLessons: $('tab-lessons'), tabExercises: $('tab-exercises'),
     panelLessons: $('panel-lessons'), panelExercises: $('panel-exercises'), lessonList: $('lesson-list'),
     lessonEyebrow: $('lesson-eyebrow'), lessonTitle: $('lesson-title'), lessonDots: $('lesson-dots'),
@@ -1266,7 +1278,9 @@
     dom.privacyIntro.textContent = P.intro;
     dom.privacyPoints.innerHTML = P.points.map((p) => `<li><span class="privacy-check" aria-hidden="true">${ICONS.check}</span><span>${p}</span></li>`).join('');
     dom.privacyParentsTitle.textContent = P.parentsTitle;
-    const parents = feedbackConfigured() ? [...P.parents, P.parentsFeedback] : P.parents;
+    const parents = [...P.parents];
+    if (feedbackConfigured()) parents.push(P.parentsFeedback);
+    if (SUPPORT_URL) parents.push(P.parentsSupport);
     dom.privacyParents.innerHTML = parents.map((p) => `<p>${p}</p>`).join('');
     dom.privacyOk.textContent = P.ok;
     dom.privacyLangs.setAttribute('aria-label', P.langLabel);
@@ -1360,6 +1374,7 @@
     renderHome();
     renderLessonList();
     if (dom.privacyDialog.open) renderPrivacy();
+    if (dom.feedbackDialog.open) renderLikert();
 
     if (currentScreen === 'lesson') renderSlide();
     if (currentScreen === 'game' && game.question) {
@@ -1398,7 +1413,7 @@
   // Le bouton n'apparaît que si l'installation est possible :
   // proposition du navigateur (Chrome, Edge, Android) ou explications (iPhone, iPad).
   function updateInstallButton() {
-    dom.btnInstall.hidden = isStandalone() || !(installPrompt || isIOS);
+    dom.installCard.hidden = isStandalone() || !(installPrompt || isIOS);
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -1437,22 +1452,110 @@
     });
   }
 
-  // ---------- Avis des utilisateurs ----------
-  const feedbackConfigured = () => !!(FEEDBACK_FORM_URL || FEEDBACK_EMAIL);
+  // ---------- Avis des utilisateurs : questionnaire à visages ----------
+  const feedbackConfigured = () => !!(FEEDBACK_GOOGLE_FORM.action || FEEDBACK_EMAIL);
+  const LIKERT_COLORS = ['var(--pink)', 'var(--orange)', 'var(--taupe)', 'var(--yellow)', 'var(--yellow-dark)'];
+  // Bouche de chaque visage, du plus triste (1) au plus content (5)
+  const LIKERT_MOUTHS = ['M12 29Q20 21 28 29', 'M13 28Q20 24.5 27 28', 'M13 26.5H27', 'M13 24.5Q20 29 27 24.5', 'M12 23Q20 32 28 23'];
+  const fbAnswers = {};   // { 1: 4, 2: 5, ... } réponses en cours
+
+  function faceSVG(v) {
+    return `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="${LIKERT_COLORS[v - 1]}"/>` +
+      '<circle cx="14" cy="16" r="2.3" class="face-eye"/><circle cx="26" cy="16" r="2.3" class="face-eye"/>' +
+      `<path d="${LIKERT_MOUTHS[v - 1]}" class="face-mouth"/></svg>`;
+  }
+
+  function renderLikert() {
+    const labels = U().likertLabels;
+    dom.likert.innerHTML = U().likertQuestions.map((q, i) => {
+      const n = i + 1;
+      const options = [1, 2, 3, 4, 5].map((v) => `
+        <label class="likert-option${fbAnswers[n] === v ? ' is-selected' : ''}">
+          <input type="radio" name="fb-q${n}" value="${v}" ${fbAnswers[n] === v ? 'checked' : ''} aria-label="${labels[v - 1]}">
+          ${faceSVG(v)}
+        </label>`).join('');
+      return `
+        <fieldset class="likert-q${fbAnswers[n] ? ' has-value' : ''}">
+          <legend>${n}. ${q}</legend>
+          <div class="likert-scale">${options}</div>
+          <div class="likert-ends" aria-hidden="true"><span>${labels[0]}</span><span>${labels[4]}</span></div>
+        </fieldset>`;
+    }).join('');
+    dom.likert.querySelectorAll('input[type="radio"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        const n = Number(input.name.slice(4));
+        fbAnswers[n] = Number(input.value);
+        const fs = input.closest('fieldset');
+        fs.classList.add('has-value');
+        fs.querySelectorAll('.likert-option').forEach((l) => l.classList.toggle('is-selected', l.contains(input)));
+        dom.fbStatus.textContent = '';
+      });
+    });
+    dom.fbComment.placeholder = U().commentPlaceholder;
+    dom.fbOutside.textContent = FEEDBACK_GOOGLE_FORM.action ? U().feedbackOutsideForm(FEEDBACK_SERVICE_NAME) : U().feedbackOutsideEmail;
+  }
+
+  function resetFeedback() {
+    Object.keys(fbAnswers).forEach((k) => delete fbAnswers[k]);
+    dom.fbComment.value = '';
+    dom.fbStatus.textContent = '';
+    dom.fbStatus.className = 'fb-status';
+    dom.fbSend.disabled = false;
+  }
 
   function openFeedback() {
-    dom.feedbackForm.hidden = !FEEDBACK_FORM_URL;
-    dom.feedbackForm.href = FEEDBACK_FORM_URL || '#';
-    dom.feedbackEmail.hidden = !FEEDBACK_EMAIL;
-    // E-mail prérempli : seulement la version et la langue, rien sur l'enfant
-    dom.feedbackEmail.href = FEEDBACK_EMAIL
-      ? `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(U().feedbackSubject)}&body=${encodeURIComponent(U().feedbackBody(APP_VERSION))}`
-      : '#';
+    resetFeedback();
+    renderLikert();
     if (typeof dom.feedbackDialog.showModal === 'function') dom.feedbackDialog.showModal();
   }
+
+  function setFbStatus(text, kind) {
+    dom.fbStatus.textContent = text;
+    dom.fbStatus.className = `fb-status${kind ? ` ${kind}` : ''}`;
+  }
+
+  async function sendFeedback() {
+    const comment = dom.fbComment.value.trim();
+    const answered = Object.keys(fbAnswers).length;
+    if (!answered && !comment) { setFbStatus(U().feedbackNeedOne, 'warn'); return; }
+
+    const F = FEEDBACK_GOOGLE_FORM;
+    if (F.action) {
+      // Envoi direct au formulaire Google. Réponse illisible (mode no-cors) :
+      // on sait seulement si la connexion a marché.
+      const body = new URLSearchParams();
+      [1, 2, 3, 4].forEach((n) => { if (fbAnswers[n] && F[`q${n}`]) body.append(F[`q${n}`], String(fbAnswers[n])); });
+      if (comment && F.comment) body.append(F.comment, comment);
+      if (F.lang) body.append(F.lang, lang);
+      if (F.version) body.append(F.version, APP_VERSION);
+      dom.fbSend.disabled = true;
+      try {
+        await fetch(F.action, { method: 'POST', mode: 'no-cors', body });
+        setFbStatus(U().feedbackThanks, 'ok');
+        setTimeout(() => { if (dom.feedbackDialog.open) dom.feedbackDialog.close(); }, 2200);
+      } catch (e) {
+        dom.fbSend.disabled = false;
+        setFbStatus(U().feedbackError, 'warn');
+      }
+      return;
+    }
+    // Repli : e-mail prérempli avec les réponses (rien sur l'enfant)
+    const labels = U().likertLabels;
+    const lines = U().likertQuestions
+      .map((q, i) => `${i + 1}. ${q} ${fbAnswers[i + 1] ? `${fbAnswers[i + 1]}/5 (${labels[fbAnswers[i + 1] - 1]})` : '-'}`)
+      .join('\n');
+    const href = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(U().feedbackSubject)}&body=${encodeURIComponent(U().feedbackBody(APP_VERSION, lines, comment || '-'))}`;
+    setFbStatus(U().feedbackThanksEmail, 'ok');
+    window.location.href = href;
+  }
+
   dom.btnFeedback.hidden = !feedbackConfigured();
   dom.btnFeedback.addEventListener('click', openFeedback);
-  [dom.feedbackForm, dom.feedbackEmail].forEach((a) => a.addEventListener('click', () => dom.feedbackDialog.close()));
+  dom.fbSend.addEventListener('click', sendFeedback);
+
+  // ---------- Soutenir doremi ----------
+  dom.supportCard.hidden = !SUPPORT_URL;
+  dom.btnSupport.href = SUPPORT_URL || '#';
 
   // ---------- Événements ----------
   function goHome() {
