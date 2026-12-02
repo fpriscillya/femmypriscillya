@@ -72,7 +72,8 @@ Remarques :
   github: ton-pseudo-github
   ```
 - Après avoir renseigné le lien, augmenter `PRIVACY_VERSION` (la fenêtre de confidentialité mentionne alors les dons).
-- Le texte dit « open source » : ajouter un fichier `LICENSE` au dépôt (par exemple MIT) pour que ce soit vrai.
+- Le texte de la fenêtre dit « code public » et non « open source » : avec une licence non commerciale,
+  doremi n'est pas open source au sens strict (voir « Licence et droits »).
 - Icône du cœur : Lucide (licence ISC).
 
 ## Navigateurs
@@ -96,7 +97,7 @@ Remarques :
 
 - Une fenêtre s'affiche au premier lancement (puis via « Confidentialité » en bas de l'accueil).
 - Quand son texte change, augmenter `PRIVACY_VERSION` en haut de `script.js` : la fenêtre s'affiche alors
-  de nouveau une fois chez tout le monde (version actuelle : 2).
+  de nouveau une fois chez tout le monde (version actuelle : 3).
 - Ce que doremi fait réellement : pas de serveur, pas de compte, pas de cookie, pas de statistiques ;
   la progression est dans le `localStorage` du navigateur.
 - Ce que la fenêtre signale aussi aux parents : la reconnaissance vocale du navigateur (Chrome envoie
@@ -196,3 +197,33 @@ Test local : `python3 -m http.server` dans le dossier, puis ouvrir `http://local
 - Nombre de questions, seuil de réussite, durée du chrono : constantes en haut de `script.js`.
 - Notes de chaque niveau : tableau `LEVELS` dans `script.js`. Une note est un degré :
   `octave × 7 + index` (Do = 0 … Si = 6). Le Do central vaut 28.
+
+## Licence et droits
+
+doremi © 2026 My Little Studio. Usage commercial interdit sans accord écrit.
+
+| Élément | Licence | Ce qui est permis |
+|---|---|---|
+| Code (`.html`, `.css`, `.js`, manifeste) | PolyForm Noncommercial 1.0.0 (`LICENSE`) | Utiliser, modifier, partager, sans but commercial. Écoles et associations : permis. |
+| Textes des leçons et de l'interface (`i18n.js`) | CC BY-NC-SA 4.0 (`LICENSE-CONTENT.md`) | Réutiliser (fiche de classe…), en citant la source, sans but commercial, adaptations sous la même licence. |
+| Nom « doremi » pour cette app, logo, « My Little Studio » | Tous droits réservés | Rien sans accord. Une copie modifiée doit changer de nom et de logo. |
+| Icône Lucide « heart-handshake » | ISC (Lucide Contributors) | Garder la mention. |
+| Police Nunito (`fonts/`) | SIL OFL 1.1 | Si la police est publiée dans le dépôt, ajouter son fichier `OFL.txt` dans `fonts/`. |
+
+À faire sur GitHub :
+1. Déposer `LICENSE` et `LICENSE-CONTENT.md` à la racine du dépôt (GitHub affiche alors la licence).
+2. Ne pas utiliser le sélecteur de licences de GitHub : il ne propose que des licences open source,
+   qui autoriseraient la revente.
+3. Facultatif : remplacer la section « FULL LICENCE TEXT » de `LICENSE` par le texte complet copié
+   depuis https://polyformproject.org/licenses/noncommercial/1.0.0.txt (le lien suffit d'après la licence).
+4. Facultatif : ajouter votre nom légal après « My Little Studio » dans `LICENSE`, `index.html` et le pied de page.
+
+Limites à connaître :
+- Une licence fixe les règles ; elle n'empêche pas techniquement la copie. En cas de copie sur GitHub,
+  la procédure de retrait (DMCA) s'applique ; ailleurs, il faut contacter l'hébergeur.
+- « Non commercial » laisse des cas flous (professeur particulier payé, école de musique privée).
+  Pour ces cas, la licence prévoit que vous pouvez accorder une autorisation au cas par cas.
+- doremi n'étant plus « open source » au sens de l'OSI, vérifier que le profil GitHub Sponsors reste
+  accepté (GitHub Sponsors vise les personnes qui contribuent à des projets open source).
+- Pour protéger le nom et le logo : dépôt de marque à l'INPI (classes 9 et 41) ; preuve de date :
+  enveloppe e-Soleau.

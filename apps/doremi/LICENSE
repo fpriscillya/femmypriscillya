@@ -1,0 +1,46 @@
+Required Notice: Copyright (c) 2026 My Little Studio (https://github.com/fpriscillya)
+
+doremi is free for personal, educational and other noncommercial use under the
+PolyForm Noncommercial License 1.0.0. Selling doremi, or using it (or a modified
+copy) in a paid product, a paid service or an app with advertising, requires
+separate written permission from My Little Studio.
+
+doremi est gratuit pour un usage personnel, éducatif et non commercial, selon la
+licence PolyForm Noncommercial 1.0.0. Vendre doremi, ou l'utiliser (même modifié)
+dans un produit payant, un service payant ou une application avec publicité,
+demande l'accord écrit de My Little Studio.
+
+
+WHAT THIS LICENCE COVERS
+========================
+
+1. Program code (all .html, .css and .js files, manifest.webmanifest):
+   PolyForm Noncommercial License 1.0.0
+   https://polyformproject.org/licenses/noncommercial/1.0.0
+
+2. Educational texts (lessons and interface texts in i18n.js): in addition to
+   the licence above, these texts may be reused on their own (for example in a
+   worksheet) under Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+   International (CC BY-NC-SA 4.0). See LICENSE-CONTENT.md.
+
+3. NOT covered by any licence: the name "doremi" as used for this app, the
+   doremi logo (icon.svg, icons/, screenshots/) and the name "My Little Studio".
+   All rights reserved. A modified copy must use a different name and logo and
+   must not suggest that it is made or endorsed by My Little Studio.
+
+4. Third-party elements keep their own licences:
+   - "heart-handshake" icon from Lucide (https://lucide.dev), ISC License,
+     Copyright (c) Lucide Contributors.
+   - Nunito font (fonts/, if present), SIL Open Font License 1.1,
+     Copyright The Nunito Project Authors.
+
+
+FULL LICENCE TEXT
+=================
+
+The PolyForm Noncommercial License 1.0.0 applies in full, as published at:
+https://polyformproject.org/licenses/noncommercial/1.0.0
+Plain text: https://polyformproject.org/licenses/noncommercial/1.0.0.txt
+
+Under its "Notices" section, anyone who distributes this software must pass on
+these terms or their URL, together with the "Required Notice:" line above.

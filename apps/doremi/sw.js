@@ -1,10 +1,11 @@
+/* doremi © 2026 My Little Studio. PolyForm Noncommercial 1.0.0, voir LICENSE. */
 /* doremi : service worker (fonctionnement hors ligne)
  * Stratégie « stale-while-revalidate » : l'app s'ouvre tout de suite depuis le cache,
  * puis les fichiers sont mis à jour en arrière-plan. Une nouvelle version publiée
  * apparaît donc au 2e lancement. Changer VERSION force un nettoyage complet du cache.
  * Rien d'autre n'est stocké : uniquement les fichiers de l'app.
  */
-const VERSION = 'doremi-v5';
+const VERSION = 'doremi-v6';
 
 // Fichiers indispensables (l'installation échoue s'il en manque un)
 const CORE = [

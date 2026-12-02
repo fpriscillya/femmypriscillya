@@ -1,4 +1,5 @@
-/* doremi : textes en français, anglais, allemand et indonésien
+/* doremi © 2026 My Little Studio. PolyForm Noncommercial 1.0.0 (code) et CC BY-NC-SA 4.0 (textes des leçons). Voir LICENSE.
+ * doremi : textes en français, anglais, allemand et indonésien
  * Tout le texte affiché est ici : on peut corriger une formulation sans toucher à script.js.
  * Notes : index 0 à 6 = Do Ré Mi Fa Sol La Si (en allemand, le Si s'appelle H).
  */
@@ -61,6 +62,7 @@ window.DOREMI_I18N = (() => {
       tagline: 'N’oublie pas : chaque grand talent commence par de petits pas.',
       reset: 'Réinitialiser la progression', resetConfirm: 'Cliquer encore pour tout effacer',
       privacyLink: 'Confidentialité',
+      copyright: 'Utilisation commerciale interdite.',
       back: 'Retour', lang: 'Langue',
       voiceOn: 'Réponse à la voix : activée', voiceOff: 'Réponse à la voix : désactivée',
       voiceNone: 'Reconnaissance vocale indisponible dans ce navigateur',
@@ -133,7 +135,7 @@ window.DOREMI_I18N = (() => {
       installCardText: 'Ajoute l’application à ton écran d’accueil pour t’entraîner quand tu veux.',
       supportEyebrow: 'Pour les parents et les enseignants',
       supportTitle: 'Le solfège accessible à tous.',
-      supportText: 'doremi est un projet indépendant, gratuit et open source. Si cette application vous aide, vous pouvez soutenir son développement et contribuer à la faire évoluer.',
+      supportText: 'doremi est un projet indépendant et gratuit, dont le code est public. Si cette application vous aide, vous pouvez soutenir son développement et contribuer à la faire évoluer.',
       supportBtn: 'Soutenir doremi',
       supportNote: 'Contribution libre et entièrement facultative.',
       supportSoon: 'Le lien de soutien arrive bientôt.',
@@ -286,6 +288,7 @@ window.DOREMI_I18N = (() => {
       tagline: 'Remember: every big talent starts with little steps.',
       reset: 'Reset progress', resetConfirm: 'Click again to erase everything',
       privacyLink: 'Privacy',
+      copyright: 'Not for commercial use.',
       back: 'Back', lang: 'Language',
       voiceOn: 'Answer by voice: on', voiceOff: 'Answer by voice: off',
       voiceNone: 'Speech recognition is not available in this browser',
@@ -358,7 +361,7 @@ window.DOREMI_I18N = (() => {
       installCardText: 'Add the app to your home screen and practise whenever you like.',
       supportEyebrow: 'For parents and teachers',
       supportTitle: 'Music reading for everyone.',
-      supportText: 'doremi is an independent, free and open-source project. If this app helps you, you can support its development and help it grow.',
+      supportText: 'doremi is an independent, free project with public source code. If this app helps you, you can support its development and help it grow.',
       supportBtn: 'Support doremi',
       supportNote: 'A free contribution, entirely optional.',
       supportSoon: 'The support link is coming soon.',
@@ -511,6 +514,7 @@ window.DOREMI_I18N = (() => {
       tagline: 'Denk daran: Jedes große Talent beginnt mit kleinen Schritten.',
       reset: 'Fortschritt zurücksetzen', resetConfirm: 'Noch einmal klicken, um alles zu löschen',
       privacyLink: 'Datenschutz',
+      copyright: 'Keine kommerzielle Nutzung.',
       back: 'Zurück', lang: 'Sprache',
       voiceOn: 'Antwort per Stimme: an', voiceOff: 'Antwort per Stimme: aus',
       voiceNone: 'Spracherkennung ist in diesem Browser nicht verfügbar',
@@ -583,7 +587,7 @@ window.DOREMI_I18N = (() => {
       installCardText: 'Leg die App auf deinen Startbildschirm und übe, wann du willst.',
       supportEyebrow: 'Für Eltern und Lehrkräfte',
       supportTitle: 'Notenlesen für alle.',
-      supportText: 'doremi ist ein unabhängiges, kostenloses Open-Source-Projekt. Wenn Ihnen diese App hilft, können Sie ihre Entwicklung unterstützen und sie weiterbringen.',
+      supportText: 'doremi ist ein unabhängiges, kostenloses Projekt mit öffentlichem Quellcode. Wenn Ihnen diese App hilft, können Sie ihre Entwicklung unterstützen und sie weiterbringen.',
       supportBtn: 'doremi unterstützen',
       supportNote: 'Freiwillig und in beliebiger Höhe.',
       supportSoon: 'Der Link zum Unterstützen kommt bald.',
@@ -736,6 +740,7 @@ window.DOREMI_I18N = (() => {
       tagline: 'Ingat, setiap bakat besar berawal dari langkah kecil.',
       reset: 'Hapus kemajuan', resetConfirm: 'Klik sekali lagi untuk menghapus semuanya',
       privacyLink: 'Privasi',
+      copyright: 'Dilarang digunakan untuk tujuan komersial.',
       back: 'Kembali', lang: 'Bahasa',
       voiceOn: 'Jawab dengan suara: aktif', voiceOff: 'Jawab dengan suara: nonaktif',
       voiceNone: 'Pengenalan suara tidak tersedia di browser ini',
@@ -808,7 +813,7 @@ window.DOREMI_I18N = (() => {
       installCardText: 'Tambahkan aplikasi ke layar utama agar kamu bisa berlatih kapan saja.',
       supportEyebrow: 'Untuk orang tua dan guru',
       supportTitle: 'Belajar membaca not untuk semua.',
-      supportText: 'doremi adalah proyek independen, gratis, dan open source. Jika aplikasi ini bermanfaat, Anda bisa mendukung pengembangannya dan membantunya terus berkembang.',
+      supportText: 'doremi adalah proyek independen dan gratis, dengan kode sumber yang terbuka untuk umum. Jika aplikasi ini bermanfaat, Anda bisa mendukung pengembangannya dan membantunya terus berkembang.',
       supportBtn: 'Dukung doremi',
       supportNote: 'Sumbangan sukarela, sama sekali tidak wajib.',
       supportSoon: 'Tautan dukungan segera hadir.',

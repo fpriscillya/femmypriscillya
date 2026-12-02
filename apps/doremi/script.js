@@ -1,3 +1,4 @@
+/* doremi © 2026 My Little Studio. PolyForm Noncommercial 1.0.0, voir LICENSE. */
 /* doremi : lire les notes à voix haute (clé de sol et clé de fa)
  * Jeu sans dépendance. Textes dans i18n.js (français, anglais, allemand, indonésien).
  * On répond en disant le nom de la note (reconnaissance vocale du navigateur) ou avec les boutons.
@@ -22,7 +23,7 @@
   const FEEDBACK_EMAIL = '';      // solution de repli : réponses envoyées par e-mail
   // Lien de dons (Ko-fi conseillé, ou GitHub Sponsors). Vide = « bientôt disponible » dans la fenêtre.
   const SUPPORT_URL = 'https://github.com/sponsors/fpriscillya';   // page GitHub Sponsors (ou Ko-fi)
-  const APP_VERSION = '1.2';
+  const APP_VERSION = '1.3';
 
   // ---------- Langues ----------
   const I18N = window.DOREMI_I18N;
