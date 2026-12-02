@@ -1,5 +1,5 @@
 /* doremi © 2026 My Little Studio. PolyForm Noncommercial 1.0.0 (code) et CC BY-NC-SA 4.0 (textes des leçons). Voir LICENSE.
- * doremi : textes en français, anglais, allemand et indonésien
+ * doremi : textes en français, anglais, allemand, indonésien et japonais
  * Tout le texte affiché est ici : on peut corriger une formulation sans toucher à script.js.
  * Notes : index 0 à 6 = Do Ré Mi Fa Sol La Si (en allemand, le Si s'appelle H).
  */
@@ -908,5 +908,256 @@ window.DOREMI_I18N = (() => {
     }
   };
 
-  return { fr, en, de, id };
+  // ------------------------------------------------------------------ 日本語
+  // 音名はドレミ（学校で使う呼び方）。ト音記号の「ト」は G、ヘ音記号の「ヘ」は F（日本の音名ハニホヘトイロ）。
+  // 子ども向けに、ひらがな多め、小学校低学年の漢字を中心にしています。
+  const ja = {
+    meta: { htmlLang: 'ja', name: '日本語', speech: 'ja-JP', title: 'doremi、音符を声に出して読もう' },
+    notes: ['ド', 'レ', 'ミ', 'ファ', 'ソ', 'ラ', 'シ'],
+    // 声の聞きとり：カタカナはひらがなに、のばす音「ー」は消してから比べる（tokenize を参照）
+    voiceWords: [
+      ['ど', 'どう', 'どぅ', '度', '土', 'do', 'doh'],
+      ['れ', 'れい', '例', '礼', 're', 'ray'],
+      ['み', 'みい', '見', '身', '実', 'mi', 'me'],
+      ['ふぁ', 'ふぁあ', 'は', 'fa', 'far'],
+      ['そ', 'そう', '祖', 'so', 'sol', 'soh'],
+      ['ら', 'らあ', 'la', 'ra'],
+      ['し', 'しい', '4', '四', '死', '詩', '市', '師', 'si', 'shi', 'ti', 'see']
+    ],
+    fillers: [],
+    carriers: [],
+    phrases: ['ド', 'レ', 'ミ', 'ファ', 'ソ', 'ラ', 'シ'],
+    joiner: '',
+    // 日本語は単語のあいだに空白がないので、専用の区切り方を使う
+    tokenize(text) {
+      let t = String(text).normalize('NFKC').toLowerCase()
+        .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
+        .replace(/[\s。、，．,.!！?？「」『』…・〜~]/g, '');
+      t = t.replace(/^(えーっと|えーと|えっと|あのー|あの|うーん|んー)+/, '')
+        .replace(/^(これは|それは|こたえは|答えは)/, '')
+        .replace(/(です|でした|だよ|だね|かな|かも|のおと|の音)+$/, '')
+        .replace(/ー/g, '');
+      if (!t) return [];
+      // 「どれ」のように音名が続けて聞こえたときは、音名ごとに分ける
+      const words = ja.voiceWords.flat().sort((a, b) => b.length - a.length);
+      const parts = [];
+      let rest = t;
+      while (rest) {
+        const w = words.find((x) => rest.startsWith(x));
+        if (!w) return [t];
+        parts.push(w);
+        rest = rest.slice(w.length);
+      }
+      return parts;
+    },
+    clefs: {
+      sol: { label: 'ト音記号', in: 'ト音記号' },
+      fa: { label: 'ヘ音記号', in: 'ヘ音記号' }
+    },
+    groups: { sol: 'ト音記号', fa: 'ヘ音記号', both: '2つの記号' },
+    list: (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join('、')}と${a[a.length - 1]}`),
+    withArticle: (n) => n,
+    ord: (n) => `下から${n}本目の線`,
+    position(rel) {
+      if (rel >= 0 && rel <= 8) return rel % 2 === 0 ? `下から${rel / 2 + 1}本目の線` : `下から${(rel + 1) / 2}番目の間`;
+      if (rel > 8) {
+        const k = rel - 8;
+        if (k % 2 === 0) return `上の加線${k / 2}本目`;
+        return k === 1 ? '五線のすぐ上' : `上の加線${(k - 1) / 2}本目の上`;
+      }
+      const k = -rel;
+      if (k % 2 === 0) return `下の加線${k / 2}本目`;
+      return k === 1 ? '五線のすぐ下' : `下の加線${(k - 1) / 2}本目の下`;
+    },
+    middleC: '（まん中のド）',
+    levels: {
+      1: { title: '線', tip: '下から上へ、5本の線はミ、ソ、シ、レ、ファ。ト音記号は下から2本目の線にうずを巻いています。それがソです。' },
+      2: { title: '間', tip: '下から上へ、4つの間はファ、ラ、ド、ミ。' },
+      3: { title: '五線ぜんぶ', tip: '五線のすぐ下はレ、すぐ上はソ。' },
+      4: { title: '線', tip: '下から上へ、5本の線はソ、シ、レ、ファ、ラ。ヘ音記号の2つの点は、下から4本目の線をはさんでいます。それがファです。' },
+      5: { title: '間', tip: '下から上へ、4つの間はラ、ド、ミ、ソ。' },
+      6: { title: '五線ぜんぶ', tip: '五線のすぐ下はファ、すぐ上はシ。' },
+      7: { title: 'まん中のドのかがみ', tip: 'まん中のドは、2つの五線のあいだの小さな線の上にあります。ドから同じだけはなれた音は、かがみ合わせ。レとシ、ミとラ、ファとソ。' },
+      8: { title: '加線', tip: 'ドを見つけよう。ト音記号の上に加線2本、ヘ音記号の下に加線2本。そこから数えます。' },
+      9: { title: 'タイムチャレンジ', tip: (s, p) => `${s}秒で、できるだけたくさん正解しよう。まちがえると${p}秒へります。` }
+    },
+    ui: {
+      tabLessons: 'レッスン', tabExercises: '練習', tabsAria: '内容',
+      heroTitle: 'こんにちは、ちいさな音楽家さん！',
+      heroText: 'doremiへようこそ。レッスンから始めても、すぐに練習してもいいよ。練習では、五線に音符が出てきます。マイクをオンにして、音の名前を声に出して言ってね（ド、レ、ミ、ファ、ソ、ラ、シ）。ボタンをタップしてもいいよ。',
+      tagline: 'わすれないで。大きな才能も、小さな一歩から始まるよ。',
+      reset: '進み具合をリセット', resetConfirm: 'もう一度クリックすると、すべて消えます',
+      privacyLink: 'プライバシー',
+      copyright: '商用利用はできません。',
+      back: 'もどる', lang: '言語',
+      voiceOn: '声でこたえる オン', voiceOff: '声でこたえる オフ',
+      voiceNone: 'このブラウザでは音声認識が使えません',
+      soundOn: '音を鳴らす オン', soundOff: '音を鳴らす オフ',
+      voiceNoticeOn: 'マイクは練習のときだけ聞いています。Chromeでは、音声はGoogleのオンラインサービスを通ります。',
+      voiceNoticeOff: '声でこたえるはオフです（上のマイクのアイコン）。ボタンか、キーボードの1から7でこたえてね。',
+      voiceNoticeNone: 'このブラウザ（たとえばFirefox）には音声認識がありません。声で遊ぶには、ChromeかSafariで開いてね。ここではボタンでこたえられます。',
+      kbdVoice: '音の名前を言うか、ボタンを使ってね', kbdKeys: 'キーボードの1から7、Hでヒント',
+      hint: 'ヒント',
+      hintText: (clefIn, line, ref) => `${clefIn}では、${line}が<strong>${ref}</strong>。そこから数えよう。`,
+      level: (id) => `レベル${id}`,
+      jumpTag: 'とばして挑戦',
+      eyebrow: (id, group, tag) => `レベル${id}、${group}${tag ? `（${tag}）` : ''}`,
+      statNote: (i, n) => `問題 ${i} / ${n}`,
+      statCorrect: (n) => `正解 ${n}`,
+      statChrono: (n) => `正解 ${n}`,
+      metaNotes: (n) => `${n}問`, metaSeconds: (n) => `${n}秒`, metaRecord: (n) => `記録 ${n}問`,
+      sectionDone: (d, t) => `${d} / ${t} クリア`,
+      starsAria: (n) => `星3つのうち${n}つ`,
+      lockedAria: '（ロック中、とばして挑戦できます）',
+      answersAria: '音の名前をえらんでね',
+      staffAria: (clef) => `${clef}、この音はなに？`,
+      micListening: '聞いているよ。音の名前を言ってね', micStarting: 'マイクを起動中…', micOff: 'マイク オフ',
+      micRetry: 'マイクをもう一度オンにする',
+      micNoResponse: 'マイクが反応しません。マイクの許可を確認するか、ボタンでこたえてね。',
+      micErrors: {
+        'not-allowed': 'マイクがブロックされています。このサイトでマイクを許可して、ここをタップしてね。',
+        'service-not-allowed': 'ブラウザが音声認識をブロックしています。ボタンでこたえてね。',
+        'audio-capture': 'マイクが見つかりません。ボタンでこたえてね。',
+        'network': '音声認識にはインターネットが必要です。ここをタップして、もう一度ためしてね。',
+        'language-not-supported': 'このブラウザでは、日本語の音声認識が使えません。'
+      },
+      heard: (t) => `聞こえた言葉「${t}」`,
+      heardNothing: 'うまく聞きとれなかったよ。もう少し大きな声で、長めに言ってみてね（「ドー」）。',
+      heardSentence: '、音の名前だけを言ってね',
+      heardUnknown: '、音の名前ではないよ',
+      yes: (n) => `そう、${n}だよ。`,
+      no: (n) => `ちがうよ、<strong>${n}</strong>だよ。`,
+      detail: (clef, pos) => `${clef}、${pos}。`,
+      mirror: (n) => `まん中のドの反対側、同じだけはなれたところには${n}があるよ。`,
+      resultPerfect: 'パーフェクト、ちいさな音楽家さん！',
+      resultPassed: 'レベルクリア、ちいさな音楽家さん！',
+      resultFailed: (p, t) => `クリアするには、${t}問中${p}問の正解が必要です。ヒントを読みなおして、もう一度やってみよう。`,
+      validated: (list) => `レベル${list}をクリアしたよ。`,
+      jumpFailed: 'まえのレベルが待っているよ。または、もう一度とばして挑戦してみてね。',
+      unlocked: (list) => `新しいレベルが開いたよ、${list}。`,
+      hintsUsed: (n) => `ヒントを${n}回使いました。`,
+      chronoScore: (n, s) => `${s}秒で${n}問`,
+      newRecord: '新記録だよ、ちいさな音楽家さん！', currentRecord: (n) => `いまの記録は${n}問です。`,
+      missedTitle: 'ふくしゅうする音',
+      missedItem: (name, clefIn, pos, count) => `<strong>${name}</strong>（${clefIn}、${pos}）${count > 1 ? `${count}回` : ''}`,
+      retry: 'もう一度', nextLevel: '次のレベル', allLevels: 'すべてのレベル',
+      jumpEyebrow: 'とばして挑戦',
+      jumpText: (p, t, missing) => `自信がある？ このレベルに今すぐ挑戦しよう。クリアすると（${t}問中${p}問）、レベル${ja.list(missing)}もクリアになります。`,
+      jumpChrono: 'タイムチャレンジはすぐに遊べます。まえのレベルはクリアになりません。',
+      cancel: 'やめる', tryIt: 'やってみる',
+      prev: 'もどる', next: '次へ', practice: (n) => `レベル${n}を練習する`, nextLesson: '次のレッスン', finish: 'おわり',
+      lessonEyebrow: (id, i, n) => `レッスン${id}、${n}ステップ中${i}`,
+      lessonRead: '読んだ', lessonSteps: (n) => `${n}ステップ`,
+      lessonAria: (id, title, done) => `レッスン${id}、${title}${done ? '（読んだ）' : ''}`,
+      levelAria: (id, title) => `レベル${id}、${title}`,
+      backToLessons: 'レッスン一覧へもどる',
+      installBtn: 'doremiをインストール', installTitle: 'doremiをインストール',
+      installIosIntro: 'iPhoneとiPadでは、Safariからdoremiをインストールします。',
+      installIosSteps: ['共有ボタンをタップ', '「ホーム画面に追加」をえらぶ。', '「追加」をタップ。'],
+      installIosVoice: 'iPhoneとiPadでは、インストールしたアプリで声でこたえる機能が動かないことがあります。声で遊ぶときは、Safariでdoremiを開いたままにしてね。',
+      ok: 'わかった', close: 'とじる',
+      voiceNoticeIosApp: 'iPhoneやiPadのインストールしたアプリでは、声は使えません。声で遊ぶには、Safariでdoremiを開いてね。ここではボタンでこたえてね。',
+      browserTip: 'doremiをインストールしたり声でこたえたりするには、Google ChromeかSafariで開いてね。ここでもレッスンとボタンは使えます。',
+      installCardTitle: 'doremiをいつでもどこでも！',
+      installCardText: 'ホーム画面にアプリを追加して、好きなときに練習しよう。',
+      supportText: 'doremiは、独立した無料のプロジェクトで、ソースコードは公開されています。このアプリが役に立ったら、開発を応援して、これからの成長を支えていただけます。',
+      supportBtn: 'doremiを応援する',
+      supportSoon: '応援用のリンクは準備中です。',
+      feedbackSoon: 'こたえの送信は準備中です。',
+      feedbackLink: '感想を教えてね',
+      feedbackTitle: '感想を教えてね',
+      feedbackText: '顔をタップして、4つのかんたんな質問にこたえてね。あなたのこたえが、doremiをもっとよくします。',
+      likertQuestions: ['doremiは使いやすい。', 'レッスンでよくわかる。', 'マイクがわたしの言うことをわかってくれる。', 'doremiをこれからも続けたい。'],
+      likertLabels: ['ぜんぜん', 'あまり', 'すこし', 'けっこう', 'とても'],
+      commentLabel: 'ほかに何かある？（自由に）',
+      commentPlaceholder: 'アイデア、不具合、聞きとってもらえなかった音など',
+      feedbackSafety: 'おとなの人に手伝ってもらってね。名前、住所、電話番号は書かないでね。',
+      send: '送る',
+      feedbackThanks: 'ありがとう、ちいさな音楽家さん！こたえを送りました。',
+      feedbackThanksEmail: 'メールアプリが開きます。あとはメッセージを送るだけです。',
+      feedbackNeedOne: '顔を1つ以上タップするか、ひとこと書いてね。',
+      feedbackError: 'インターネットにつながっていません。あとでもう一度ためしてね。',
+      feedbackOutsideForm: (s) => `こたえは名前なしで、doremiの外のサービス（${s}）に送られます。`,
+      feedbackOutsideEmail: 'こたえはメールで開かれ、doremiの外にあるメールアプリから送られます。',
+      feedbackSubject: 'doremiの感想',
+      feedbackBody: (v, lines, c) => `${lines}\n\nほかに\n${c}\n\n(doremi ${v}、日本語)`
+    },
+    privacy: {
+      title: 'こんにちは、ちいさな音楽家さん！',
+      intro: 'doremiは、音符を読む練習をお手伝いします。ここでは何も録音せず、何も集めません。',
+      points: [
+        'アカウントを作ったり、名前を入れたりする必要はありません。doremiには広告もありません。',
+        'あなたの星は、この端末の中だけに残ります。',
+        'マイクは練習のときだけ、こたえを聞きとるために使います。doremiは音を保存しません。'
+      ],
+      introCounted: 'doremiは、音符を読む練習をお手伝いします。ここでは、個人的なことは何も記録せず、集めません。',
+      parentsCounted: 'doremiにはアカウントもクッキーもありません。進み具合はブラウザ（ローカルストレージ）に保存され、「進み具合をリセット」で消せます。',
+      parentsTitle: '保護者と先生へ',
+      parents: [
+        'doremiにはサーバー、アカウント、クッキー、アクセス解析がありません。進み具合はブラウザ（ローカルストレージ）に保存され、「進み具合をリセット」で消せます。',
+        '音声認識はdoremiではなくブラウザが行います。Chromeでは、音声はテキストに変換するためにGoogleのオンラインサービスへ送られます。Safariでは、Appleのサービスを通ることがあります。これを避けたい場合は、声の機能をオフにしてください（マイクのアイコン）。その場合はボタンでこたえます。',
+        'このサイトはGitHub Pagesで公開されています。一般的なウェブサイトと同じく、ホスティング会社には接続元のIPアドレスが届きます。',
+        'インストールすると、アプリはオフラインで動くように自分のファイルだけを端末に保存します（Chromeの声の機能にはインターネットが必要です）。'
+      ],
+      parentsFeedback: '「感想を教えてね」のアンケートは、こたえを名前なしでdoremiの外のフォームサービスに送ります。お子さまを手伝ってあげて、コメントには個人情報を書かないようにしてください。',
+      parentsSupport: '「doremiを応援する」ボタンは大人向けで、doremiの外の寄付ページを開きます。',
+      langLabel: '言語をえらんでね',
+      ok: 'はじめよう！'
+    },
+    fig: {
+      midC: 'まん中のド', line: '線', space: '間', leftHand: '左手', rightHand: '右手',
+      capG: 'G がト音記号に', capF: 'F がヘ音記号に',
+      capLowG: 'ト音記号、加線4本', capLowF: 'ヘ音記号、五線の中'
+    },
+    lessons: {
+      1: {
+        title: '音部記号は何のため？',
+        slides: [
+          { title: '記号のない五線', body: '<p>五線には<strong>5本の線</strong>と、そのあいだの<strong>4つの間（かん）</strong>があります。音符は線の上か、間に書きます。</p><p>でも、音部記号がないと、どの音かわかりません。この音符は、どの音にもなれるのです。</p>' },
+          { title: '記号が目じるしになる', body: '<p>音部記号は五線のはじめに書きます。記号が名前をつけるのは<strong>1本の線だけ</strong>です。</p><p>あとは、線、間、線…と数えます。ひとつ進むごとに次の音です。ド、レ、ミ、ファ、ソ、ラ、シ、そしてまたド。</p>' },
+          { title: '文字が絵になった', body: '<p>中世（11世紀ごろ）、人びとは線のはじめに<strong>アルファベット</strong>を書いて、その線の音を示しました。やがて文字は絵になりました。<strong>G</strong>はト音記号に、<strong>F</strong>はヘ音記号になりました。</p><p>日本の音名では、G は「ト」、F は「ヘ」。だから<strong>ト音記号</strong>、<strong>ヘ音記号</strong>という名前なのです。ドレミは、イタリア語から来た呼び方です。</p>' }
+        ]
+      },
+      2: {
+        title: 'ト音記号',
+        slides: [
+          { title: 'ソの線', body: '<p>ト音記号は<strong>下から2本目の線</strong>にうずを巻いています（線はいつも<strong>下から</strong>数えます）。</p><p>この線の上の音符は<strong>ソ</strong>。これが最初の目じるしです。</p>' },
+          { title: '線はミ、ソ、シ、レ、ファ', body: '<p>下から上へ、5本の線は<strong>ミ、ソ、シ、レ、ファ</strong>です。</p><p>線から次の線へは、音をひとつとばします。ミ（ファ）ソ（ラ）シ…</p>' },
+          { title: '間はファ、ラ、ド、ミ', body: '<p>下から上へ、4つの間は<strong>ファ、ラ、ド、ミ</strong>です。</p><p>下から3番目の間のドは、よい目じるしです。おぼえておこう。</p>' },
+          { title: '高い音のために', body: '<p>ト音記号は<strong>中くらいから高い</strong>音に使います。ピアノの右手、女の人や子どもの声、バイオリン、フルートなどです。</p><p>五線のすぐ下はレ、すぐ上はソです。</p>' }
+        ]
+      },
+      3: {
+        title: 'どうしてヘ音記号があるの？',
+        slides: [
+          { title: '低い音のこまりごと', body: '<p>これは<strong>同じド</strong>を2回書いたものです。ト音記号では、低い音は五線のずっと下になります。<strong>加線</strong>がたくさん必要で、読みにくいのです。</p><p>ヘ音記号を使うと、五線が低い音の場所に移ります。低い音が5本の線の中におさまります。</p>' },
+          { title: 'もっと古い記号', body: '<p>ヘ音記号は、ト音記号のあとにできたのではありません。じつは<strong>もっと古い</strong>のです。中世の人びとはおもにハ音記号を使い、メロディーが低くなるとヘ音記号に切りかえました。ト音記号はそのあとに広まりました。</p><p>今、ヘ音記号は<strong>ピアノの左手</strong>、男の人の低い声、チェロ、ファゴット、コントラバスなどに使われます。</p>' },
+          { title: 'ファの線', body: '<p>ヘ音記号の2つの点は、<strong>下から4本目の線</strong>をはさんでいます。</p><p>この線の上の音符は<strong>ファ</strong>。これがヘ音記号の目じるしです。</p>' },
+          { title: '線はソ、シ、レ、ファ、ラ', body: '<p>下から上へ、5本の線は<strong>ソ、シ、レ、ファ、ラ</strong>です。</p>' },
+          { title: '間はラ、ド、ミ、ソ', body: '<p>下から上へ、4つの間は<strong>ラ、ド、ミ、ソ</strong>です。</p><p>下から2番目の間のドは、よい目じるしです。</p>' }
+        ]
+      },
+      4: {
+        title: 'かがみと両手',
+        slides: [
+          { title: '2つの五線と、まん中のド', body: '<p>ピアノでは、2つの五線をいっしょに読みます。上がト音記号、下がヘ音記号です。</p><p>そのあいだに、小さな線が1本あります。それが<strong>まん中のド</strong>。どちらの五線のものでもあります。</p>' },
+          { title: '2つの目じるしは上と下で対称', body: '<p>まん中のドから5つ上がります。ド、レ、ミ、ファ、<strong>ソ</strong>。ト音記号の線に着きます。</p><p>まん中のドから5つ下がります。ド、シ、ラ、ソ、<strong>ファ</strong>。ヘ音記号の線に着きます。</p><p>2つの記号は、ドをはさんで<strong>かがみ合わせ</strong>になっています。</p>' },
+          { title: '右手と左手', body: '<p><strong>両手の親指</strong>をまん中のドに置きます。</p><p><strong>右手</strong>（ト音記号）は、ド、レ、ミ、ファ、ソと上がります。小指は<strong>ソ</strong>に来ます。</p><p><strong>左手</strong>（ヘ音記号）は、ド、シ、ラ、ソ、ファと下がります。小指は<strong>ファ</strong>に来ます。</p><p>両手も、2つの記号と同じようにかがみ合わせです。</p>' },
+          { title: 'かがみのペア', body: '<p>まん中のドから同じだけ上と下にある音は、<strong>レとシ</strong>、<strong>ミとラ</strong>、<strong>ファとソ</strong>です。</p><table class="mirror-table"><thead><tr><th></th><th>ト音記号<br><small>下から上へ</small></th><th>ヘ音記号<br><small>上から下へ</small></th></tr></thead><tbody><tr><th>線</th><td>ミ ソ シ レ ファ</td><td>ラ ファ レ シ ソ</td></tr><tr><th>間</th><td>ファ ラ ド ミ</td><td>ソ ミ ド ラ</td></tr></tbody></table>' }
+        ]
+      },
+      5: {
+        title: 'ドを見つけよう',
+        slides: [
+          { title: '目じるしから始める', body: '<p>すべての音をまる暗記しなくても大丈夫。<strong>たしかな目じるし</strong>をいくつかおぼえて、そこから数えます。</p><p>いちばんの目じるしは<strong>ド</strong>です。低い方から高い方へ、おぼえておきたい5つのドを見てみよう。</p>' },
+          { title: '5つのド', body: '<ol class="slide-list"><li><strong>低いド</strong>、ヘ音記号の下に加線2本。</li><li><strong>ヘ音記号のド</strong>、下から2番目の間。</li><li><strong>まん中のド</strong>、2つの五線のあいだの加線1本。</li><li><strong>ト音記号のド</strong>、下から3番目の間。</li><li><strong>高いド</strong>、ト音記号の上に加線2本。</li></ol>' },
+          { title: 'オクターブのきまり', body: '<p>あるドから次のドへ（<strong>オクターブ</strong>）進むと、線から間へ、または間から線へと、かならず変わります。</p><p>これはどの音でも同じです。線の上にドがあれば、ひとつ上のドは間にあります。</p>' },
+          { title: 'ドから数える', body: '<p>いちばん近いドを見つけて、ひとつずつ数えます。上がるときはド、レ、ミ…、下がるときはド、シ、ラ…</p><p>ここでは、ド、シ、<strong>ラ</strong>。どの音も、ドから<strong>3つ以内</strong>にあります。記号の線（ソとファ）も目じるしになります。</p>' },
+          { title: '線から線へジャンプ', body: '<p>もっと速く読むには、線から次の線へ、音をひとつとばします。</p><p>まん中のドからは、<strong>ド、ミ、ソ、シ、レ、ファ</strong>。間から間でも同じです。</p>' }
+        ]
+      }
+    }
+  };
+
+  return { fr, en, de, id, ja };
 })();

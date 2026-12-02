@@ -26,15 +26,15 @@
   const FEEDBACK_EMAIL = '';      // solution de repli : réponses envoyées par e-mail
   // Lien de dons (Ko-fi conseillé, ou GitHub Sponsors). Vide = « bientôt disponible » dans la fenêtre.
   const SUPPORT_URL = 'https://ko-fi.com/mamoiselle';   // page Ko-fi (ou GitHub Sponsors)
-  const APP_VERSION = '1.12';
+  const APP_VERSION = '1.15';
   // Compteur de visites GoatCounter (sans cookie, sans identifiant). Vide = aucun comptage.
   // Mettre seulement le code choisi sur goatcounter.com : 'doremi' pour https://doremi.goatcounter.com
   const GOATCOUNTER_CODE = 'agentp';
 
   // ---------- Langues ----------
   const I18N = window.DOREMI_I18N;
-  const LANGS = ['fr', 'en', 'de', 'id'];
-  const HINT_KEYS = { fr: 'i', en: 'h', de: 't', id: 'p' };   // touche « indice »
+  const LANGS = ['fr', 'en', 'de', 'id', 'ja'];
+  const HINT_KEYS = { fr: 'i', en: 'h', de: 't', id: 'p' , ja: 'h' };   // touche « indice »
 
   // ---------- Constantes ----------
   const SEMITONES = [0, 2, 4, 5, 7, 9, 11];
@@ -152,6 +152,8 @@
   }
 
   function tokenize(text) {
+    // Langues sans espaces entre les mots (japonais) : découpage propre à la langue
+    if (typeof T().tokenize === 'function') return T().tokenize(text);
     return text.toLowerCase()
       .normalize('NFD').replace(/[̀-ͯ]/g, '')
       .replace(/[^a-z0-9]+/g, ' ')
@@ -241,7 +243,7 @@
       const from = Math.min(voice.consumed[r] || 0, tokens.length);
       // Seuls les mots dits depuis la dernière réponse comptent
       const fresh = tokens.slice(from);
-      const shown = from === 0 ? text : fresh.join(' ');
+      const shown = from === 0 ? text : fresh.join(T().joiner ?? ' ');
       if (fresh.length) showHeard(shown);
 
       // Pendant l'affichage de la correction, on ignore ce qui est dit
@@ -569,6 +571,9 @@
     }
     if (code === 'id') {
       return '<svg viewBox="0 0 3 2" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="3" height="1" fill="#E70011"/><rect y="1" width="3" height="1" fill="#FFFFFF"/></svg>';
+    }
+    if (code === 'ja') {
+      return '<svg viewBox="0 0 3 2" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="3" height="2" fill="#FFFFFF"/><circle cx="1.5" cy="1" r="0.6" fill="#BC002D"/></svg>';
     }
     if (code === 'de') {
       return '<svg viewBox="0 0 5 3" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="5" height="1" fill="#000000"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg>';
@@ -1188,7 +1193,7 @@
       dom.feedback.innerHTML = U().yes(name);
       return;
     }
-    let detail = `${clefLabel(clef)}, ${positionLabel(clef, step)}.`;
+    let detail = U().detail ? U().detail(clefLabel(clef), positionLabel(clef, step)) : `${clefLabel(clef)}, ${positionLabel(clef, step)}.`;
     const distance = Math.abs(step - MIDDLE_C);
     if (game.level.grand && distance > 0 && distance <= 4) {
       detail += ` ${U().mirror(T().withArticle(noteName(2 * MIDDLE_C - step)))}`;

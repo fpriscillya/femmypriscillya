@@ -1,7 +1,7 @@
 {
   "name": "doremi",
   "short_name": "doremi",
-  "description": "Apprendre à lire les notes à voix haute, en clé de sol et en clé de fa. Français, English, Deutsch, Bahasa Indonesia.",
+  "description": "Apprendre à lire les notes à voix haute, en clé de sol et en clé de fa. Français, English, Deutsch, Bahasa Indonesia, 日本語.",
   "lang": "fr",
   "dir": "ltr",
   "id": "./",
@@ -11,16 +11,58 @@
   "orientation": "any",
   "background_color": "#18100d",
   "theme_color": "#18100d",
-  "categories": ["education", "music", "kids"],
+  "categories": [
+    "education",
+    "music",
+    "kids"
+  ],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "screenshots": [
-    { "src": "screenshots/wide-home.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Leçons et exercices" },
-    { "src": "screenshots/narrow-game.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Lire une note à voix haute" },
-    { "src": "screenshots/narrow-lesson.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Leçon : les deux mains au piano" }
+    {
+      "src": "screenshots/wide-home.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Leçons et exercices"
+    },
+    {
+      "src": "screenshots/narrow-game.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Lire une note à voix haute"
+    },
+    {
+      "src": "screenshots/narrow-home.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Leçons pour comprendre les clés"
+    }
   ]
 }

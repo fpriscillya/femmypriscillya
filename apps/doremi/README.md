@@ -121,6 +121,9 @@ Mots d'appui acceptés autour de la note (`carriers` dans `i18n.js`) : « c'est 
 
 - Français (do ré mi), anglais (C D E F G A B), allemand (C D E F G A **H** : en allemand, le si s'appelle H),
   indonésien (solmisasi do re mi fa sol la si ; lettres possibles en modifiant `notes` dans `i18n.js`).
+- Japonais : ドレミファソラシ (noms utilisés à l'école). Reconnaissance vocale en ja-JP ; les katakana, hiragana
+  et quelques kanji homophones sont acceptés (voir `voiceWords` et `tokenize` du bloc `ja`). Textes à faire relire
+  par une personne de langue japonaise.
 - Langue choisie au premier lancement d'après le navigateur (fr, de, id, sinon anglais), modifiable avec le drapeau.
 - Tous les textes sont dans `i18n.js` : interface, niveaux, leçons, mots reconnus à la voix.
 - Voix : la reconnaissance passe dans la langue choisie (fr-FR, en-US, de-DE). En anglais et en allemand,

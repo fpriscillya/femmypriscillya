@@ -950,7 +950,7 @@ svg { display: block; }
   background: var(--cream);
 }
 .lang-dialog::backdrop { background: rgba(24, 16, 13, 0.85); }
-.lang-pick { display: grid; grid-template-columns: repeat(2, 84px); gap: 24px; }
+.lang-pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; max-width: 320px; }
 .lang-pick-btn {
   width: 84px;
   height: 84px;
@@ -964,5 +964,17 @@ svg { display: block; }
 .lang-pick-btn:hover { transform: scale(1.06); }
 .lang-pick-btn:active { transform: scale(0.94); }
 .lang-pick-btn:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; }
-@media (min-width: 520px) { .lang-pick { grid-template-columns: repeat(4, 84px); } }
+@media (min-width: 640px) { .lang-pick { max-width: none; flex-wrap: nowrap; } }
 .lang-dialog:focus { outline: none; }
+
+/* 5 drapeaux dans la fenêtre de confidentialité : plus petits sur les écrans étroits */
+@media (max-width: 420px) { .privacy-langs { gap: 6px; } .flag-choice { width: 34px; height: 34px; } }
+
+/* Japonais : couper les titres seulement après la ponctuation (pas au milieu d'un mot) */
+html[lang="ja"] .hero-title, html[lang="ja"] .privacy-title { word-break: keep-all; overflow-wrap: anywhere; }
+/* Choix de la langue sur téléphone : 3 drapeaux sur la 1re ligne, 2 sur la 2e */
+@media (max-width: 420px) {
+  .lang-dialog { padding: 24px 20px; }
+  .lang-pick { gap: 18px; }
+  .lang-pick-btn { width: 76px; height: 76px; }
+}
