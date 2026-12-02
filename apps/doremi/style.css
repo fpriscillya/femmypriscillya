@@ -978,3 +978,6 @@ html[lang="ja"] .hero-title, html[lang="ja"] .privacy-title { word-break: keep-a
   .lang-pick { gap: 18px; }
   .lang-pick-btn { width: 76px; height: 76px; }
 }
+
+/* Numéro de version, sous le copyright */
+.app-version { margin: 4px 0 0; text-align: center; font-size: 0.75rem; color: var(--taupe); opacity: 0.8; }

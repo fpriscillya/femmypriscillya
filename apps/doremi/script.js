@@ -26,7 +26,7 @@
   const FEEDBACK_EMAIL = '';      // solution de repli : réponses envoyées par e-mail
   // Lien de dons (Ko-fi conseillé, ou GitHub Sponsors). Vide = « bientôt disponible » dans la fenêtre.
   const SUPPORT_URL = 'https://ko-fi.com/mamoiselle';   // page Ko-fi (ou GitHub Sponsors)
-  const APP_VERSION = '1.15';
+  const APP_VERSION = '1.16';
   // Compteur de visites GoatCounter (sans cookie, sans identifiant). Vide = aucun comptage.
   // Mettre seulement le code choisi sur goatcounter.com : 'doremi' pour https://doremi.goatcounter.com
   const GOATCOUNTER_CODE = 'agentp';
@@ -1839,6 +1839,9 @@
   showScreen('home');
   updateInstallButton();
   // Affichée à la première visite, puis de nouveau quand le texte change (PRIVACY_VERSION)
+  // Version affichée en bas de l'accueil (une seule source : APP_VERSION)
+  const versionEl = document.getElementById('app-version');
+  if (versionEl) versionEl.textContent = APP_VERSION;
   if (!LANGS.includes(progress.lang)) openLangPicker();   // langue jamais choisie
   else if (progress.privacySeen !== privacyStamp) openPrivacy();
   loadStats();
