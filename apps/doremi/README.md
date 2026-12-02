@@ -104,6 +104,19 @@ pour les parents) et s'affiche de nouveau une fois chez tout le monde. Rien d'au
 - Dans les autres navigateurs (DuckDuckGo, Firefox, Edge, Brave, Opera, Samsung Internet…), un conseil
   s'affiche en haut de l'accueil. Détection approximative, d'après l'identité du navigateur.
 
+## Micro qui ne réagit pas : mode test
+
+Ajouter `?debug` à l'adresse (par exemple `femmypriscillya.com/apps/doremi/?debug`) : un journal s'affiche
+en bas de l'écran pendant les exercices, avec tout ce que renvoie la reconnaissance vocale.
+
+- Rien après « écoute lancée » quand l'enfant parle : le navigateur n'entend pas ou ne reconnaît pas (micro, réseau,
+  syllabe trop courte). L'app affiche alors « Je n'ai pas compris… » si une voix a été détectée.
+- « résultat … » avec un autre mot (par exemple « dos », « raie ») : ajouter ce mot dans `voiceWords` (`i18n.js`).
+- « erreur : network » : la voix de Chrome a besoin d'Internet.
+
+Mots d'appui acceptés autour de la note (`carriers` dans `i18n.js`) : « c'est do », « it's C », « das ist C »,
+« itu do ». Une note tenue (« dooo ») est aussi acceptée. Les vraies phrases restent refusées.
+
 ## Langues
 
 - Français (do ré mi), anglais (C D E F G A B), allemand (C D E F G A **H** : en allemand, le si s'appelle H),

@@ -23,7 +23,7 @@
   const FEEDBACK_EMAIL = '';      // solution de repli : réponses envoyées par e-mail
   // Lien de dons (Ko-fi conseillé, ou GitHub Sponsors). Vide = « bientôt disponible » dans la fenêtre.
   const SUPPORT_URL = 'https://github.com/sponsors/mamoiselle';   // page GitHub Sponsors (ou Ko-fi)
-  const APP_VERSION = '1.4';
+  const APP_VERSION = '1.7';
   // Compteur de visites GoatCounter (sans cookie, sans identifiant). Vide = aucun comptage.
   // Mettre seulement le code choisi sur goatcounter.com : 'doremi' pour https://doremi.goatcounter.com
   const GOATCOUNTER_CODE = 'agentp';
@@ -143,19 +143,22 @@
   function buildVoiceMaps() {
     WORD_TO_NOTE = new Map();
     T().voiceWords.forEach((words, i) => words.forEach((w) => WORD_TO_NOTE.set(w, i)));
-    FILLERS = new Set(T().fillers);
+    // Mots d'appui ignorés : « c'est do » compte comme « do ». Dire quelques mots autour
+    // de la note aide le moteur, qui laisse parfois passer une syllabe dite seule.
+    FILLERS = new Set([...T().fillers, ...(T().carriers || [])]);
   }
 
   function tokenize(text) {
     return text.toLowerCase()
       .normalize('NFD').replace(/[̀-ͯ]/g, '')
       .replace(/[^a-z0-9]+/g, ' ')
+      .replace(/([a-z])\1{2,}/g, '$1')   // « dooo », « rééé » : note tenue longtemps
       .trim().split(' ').filter(Boolean);
   }
 
   // Mode « mot isolé » : on accepte uniquement un nom de note dit seul.
   // Un ou deux jetons au plus (deux pour « l'a » -> « la », « d'eau » -> « deau »).
-  // Toute phrase (« c'est un sol ») est refusée. Renvoie l'index de la note, ou -1.
+  // Les phrases (« je crois que c'est la ») sont refusées ; seuls les mots d'appui (« c'est do ») sont tolérés. Renvoie l'index de la note, ou -1.
   function matchIsolated(tokens) {
     const words = tokens.filter((t) => !FILLERS.has(t));
     if (words.length === 1 && WORD_TO_NOTE.has(words[0])) return WORD_TO_NOTE.get(words[0]);
@@ -174,8 +177,37 @@
     usePhrases: true,  // passe à false si le moteur refuse le biais
     recreate: false,   // recréer le moteur au prochain redémarrage
     consumed: [],      // nombre de mots déjà traités, par segment de résultat
-    watchdog: null, restartId: null
+    watchdog: null, restartId: null,
+    speechAt: 0, resultAt: 0, quietId: null   // pour signaler une voix entendue mais non comprise
   };
+
+  // ---------- Mode test : ?debug dans l'adresse ----------
+  // Affiche tout ce que le moteur de reconnaissance renvoie (pour comprendre un micro « sourd »).
+  const DEBUG = /[?&]debug\b/.test(location.search);
+  let debugBox = null;
+  function dlog(msg) {
+    if (!DEBUG) return;
+    if (!debugBox) {
+      debugBox = document.createElement('pre');
+      debugBox.className = 'debug-log';
+      document.body.appendChild(debugBox);
+    }
+    const t = new Date().toTimeString().slice(0, 8);
+    debugBox.textContent = `${t} ${msg}\n` + debugBox.textContent.slice(0, 4000);
+  }
+
+  // Voix détectée, mais aucun mot reconnu : on le dit, au lieu de rester muet
+  function noteSpeech() {
+    voice.speechAt = Date.now();
+    clearTimeout(voice.quietId);
+    voice.quietId = setTimeout(() => {
+      if (voice.resultAt < voice.speechAt && currentScreen === 'game' && !game.locked && voice.wanted) {
+        dom.heard.classList.add('unknown');
+        dom.heard.textContent = U().heardNothing;
+        dlog('voix détectée, aucun mot reconnu');
+      }
+    }, 2500);
+  }
 
   function setMicStatus(state, text) {
     dom.micStatus.dataset.state = state;
@@ -191,6 +223,14 @@
   }
 
   function handleVoiceResult(e) {
+    voice.resultAt = Date.now();
+    if (DEBUG) {
+      for (let r = e.resultIndex; r < e.results.length; r++) {
+        const res = e.results[r];
+        const alts = Array.from(res).map((a) => `"${a.transcript}" ${a.confidence ? a.confidence.toFixed(2) : ''}`).join(' | ');
+        dlog(`résultat #${r} ${res.isFinal ? 'FINAL' : 'provisoire'} : ${alts}`);
+      }
+    }
     for (let r = e.resultIndex; r < e.results.length; r++) {
       const res = e.results[r];
       const text = res[0].transcript;
@@ -245,8 +285,14 @@
       setMicStatus('on', U().micListening);
     };
     rec.onresult = (e) => { if (current()) handleVoiceResult(e); };
+    rec.onspeechstart = () => { if (current()) { dlog('début de voix'); noteSpeech(); } };
+    rec.onsoundstart = () => { if (current()) dlog('son détecté'); };
+    rec.onspeechend = () => { if (current()) { dlog('fin de voix'); noteSpeech(); } };
+    rec.onnomatch = () => { if (current()) { dlog('aucune correspondance (nomatch)'); noteSpeech(); } };
+    rec.onaudiostart = () => { if (current()) dlog('micro ouvert'); };
     rec.onerror = (e) => {
       if (!current()) return;
+      dlog(`erreur : ${e.error}${e.message ? ' (' + e.message + ')' : ''}`);
       if (e.error === 'phrases-not-supported') {
         // Le moteur n'accepte pas le biais : on le recrée sans, au redémarrage
         voice.usePhrases = false;
@@ -264,6 +310,7 @@
     };
     rec.onend = () => {
       if (!current()) return;
+      dlog('fin de session');
       voice.running = false;
       if (voice.recreate) {
         voice.recreate = false;
@@ -271,7 +318,7 @@
       }
       if (voice.wanted) {
         // Le navigateur coupe l'écoute après un silence : on relance
-        voice.restartId = setTimeout(startRecognition, 250);
+        voice.restartId = setTimeout(startRecognition, 80);
       } else if (!voice.errored) {
         setMicStatus('off', U().micOff);
       }
@@ -286,6 +333,7 @@
     try {
       voice.rec.start();
       voice.running = true;
+      dlog(`écoute lancée (${voice.rec.lang}${voice.usePhrases && 'phrases' in voice.rec ? ', biais noms de notes' : ''})`);
     } catch (e) {
       // start() appelé alors que l'écoute tourne déjà : sans conséquence
     }
@@ -460,6 +508,7 @@
     btnPrevSlide: $('btn-prev-slide'), btnNextSlide: $('btn-next-slide'), btnLessonsMenu: $('btn-lessons-menu'),
     lessonNav: $('lesson-nav'),
     jumpDialog: $('jump-dialog'), jumpTitle: $('jump-title'), jumpText: $('jump-text'),
+    langDialog: $('lang-dialog'), langPick: $('lang-pick'),
     privacyDialog: $('privacy-dialog'), privacyLangs: $('privacy-langs'), privacyEyebrow: $('privacy-eyebrow'),
     privacyTitle: $('privacy-title'), privacyIntro: $('privacy-intro'), privacyPoints: $('privacy-points'),
     privacyParentsTitle: $('privacy-parents-title'), privacyParents: $('privacy-parents'), privacyOk: $('privacy-ok'),
@@ -1344,6 +1393,35 @@
   });
   dom.btnPrivacy.addEventListener('click', openPrivacy);
 
+  // ---------- Choix de la langue au tout premier lancement ----------
+  // Seulement les 4 drapeaux, sans texte. Ensuite vient la fenêtre de confidentialité.
+  function openLangPicker() {
+    dom.langPick.innerHTML = '';
+    LANGS.forEach((code) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lang-pick-btn';
+      b.setAttribute('aria-label', I18N[code].meta.name);
+      b.title = I18N[code].meta.name;
+      b.innerHTML = `<span class="flag">${flagSVG(code)}</span>`;
+      b.addEventListener('click', () => {
+        setLang(code);
+        dom.langDialog.close();
+      });
+      dom.langPick.appendChild(b);
+    });
+    if (typeof dom.langDialog.showModal === 'function') {
+      dom.langDialog.showModal();
+      dom.langDialog.focus();   // pas de drapeau présélectionné ni d'anneau au départ
+    }
+    else { setLang(lang); openPrivacy(); }
+  }
+  // Échap ne ferme pas : il faut toucher un drapeau
+  dom.langDialog.addEventListener('cancel', (e) => e.preventDefault());
+  dom.langDialog.addEventListener('close', () => {
+    if (progress.privacySeen !== privacyStamp) openPrivacy();
+  });
+
   // ---------- Menu des langues ----------
   function renderLangMenu() {
     dom.btnLang.innerHTML = `<span class="flag">${flagSVG(lang)}</span>`;
@@ -1754,6 +1832,7 @@
   showScreen('home');
   updateInstallButton();
   // Affichée à la première visite, puis de nouveau quand le texte change (PRIVACY_VERSION)
-  if (progress.privacySeen !== privacyStamp) openPrivacy();
+  if (!LANGS.includes(progress.lang)) openLangPicker();   // langue jamais choisie
+  else if (progress.privacySeen !== privacyStamp) openPrivacy();
   loadStats();
 })();
