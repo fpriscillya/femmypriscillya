@@ -265,6 +265,8 @@ svg { display: block; }
   background: var(--cream-light);
 }
 .hero-logo { flex: none; width: 72px; height: 72px; }
+/* Logo « little musician » à gauche du texte d'accueil, sur toute la hauteur */
+.hero-mascot { flex: none; width: auto; height: 132px; }
 .hero-title { margin: 0 0 4px; font-size: 1.5rem; font-weight: 900; line-height: 1.15; }
 .hero-text { margin: 0; color: var(--muted-on-cream); font-weight: 600; }
 .hero-tagline { margin: 8px 0 0; font-size: 0.9rem; font-weight: 800; color: var(--orange-dark); }
@@ -905,6 +907,7 @@ svg { display: block; }
   .hero { padding: 16px; gap: 14px; }
   .hero-logo { width: 54px; height: 54px; }
   .hero-title { font-size: 1.2rem; }
+  .hero-mascot { height: 96px; }
   .hero-text { font-size: 0.92rem; }
 
   .level-row { grid-template-columns: 1fr; gap: 10px; }

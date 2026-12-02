@@ -22,8 +22,8 @@
   const FEEDBACK_SERVICE_NAME = 'Google Forms';   // nom affiché aux enfants et aux parents
   const FEEDBACK_EMAIL = '';      // solution de repli : réponses envoyées par e-mail
   // Lien de dons (Ko-fi conseillé, ou GitHub Sponsors). Vide = « bientôt disponible » dans la fenêtre.
-  const SUPPORT_URL = 'https://github.com/sponsors/mamoiselle';   // page GitHub Sponsors (ou Ko-fi)
-  const APP_VERSION = '1.8';
+  const SUPPORT_URL = 'https://ko-fi.com/mamoiselle';   // page Ko-fi (ou GitHub Sponsors)
+  const APP_VERSION = '1.10';
   // Compteur de visites GoatCounter (sans cookie, sans identifiant). Vide = aucun comptage.
   // Mettre seulement le code choisi sur goatcounter.com : 'doremi' pour https://doremi.goatcounter.com
   const GOATCOUNTER_CODE = 'agentp';
