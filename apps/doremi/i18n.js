@@ -1,0 +1,623 @@
+/* doremi : textes en français, anglais et allemand
+ * Tout le texte affiché est ici : on peut corriger une formulation sans toucher à script.js.
+ * Notes : index 0 à 6 = Do Ré Mi Fa Sol La Si (en allemand, le Si s'appelle H).
+ */
+window.DOREMI_I18N = (() => {
+  const listJoin = (and) => (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} ${and} ${a[a.length - 1]}`);
+
+  // ------------------------------------------------------------------ FRANÇAIS
+  const fr = {
+    meta: { htmlLang: 'fr', name: 'Français', speech: 'fr-FR', title: 'doremi, lire les notes à voix haute' },
+    notes: ['Do', 'Ré', 'Mi', 'Fa', 'Sol', 'La', 'Si'],
+    // Mots acceptés à la voix (sans accents, minuscules) : homophones fréquents
+    voiceWords: [
+      ['do', 'ut', 'dos', 'doh', 'dot', 'deau', 'doe', 'dough'],
+      ['re', 'rai', 'raie', 'raies', 'rez', 'ray', 'rey', 'rhe', 'res'],
+      ['mi', 'mie', 'mies', 'mis', 'mit', 'mee', 'me', 'my'],
+      ['fa', 'fat', 'fas', 'fah', 'far', 'va'],
+      ['sol', 'sole', 'soles', 'sols', 'saule', 'saules', 'solle', 'sold', 'soul'],
+      ['la', 'las', 'lat', 'lah', 'lac', 'lacs'],
+      ['si', 'six', '6', 'scie', 'scies', 'ci', 'cie', 'sis', 'sy', 'see', 'sea']
+    ],
+    fillers: ['euh', 'heu', 'hum', 'hmm', 'mmh', 'bah', 'ben', 'ah', 'oh'],
+    phrases: ['do', 'ré', 'mi', 'fa', 'sol', 'la', 'si'],
+    clefs: {
+      sol: { label: 'Clé de sol', in: 'en clé de sol' },
+      fa: { label: 'Clé de fa', in: 'en clé de fa' }
+    },
+    groups: { sol: 'Clé de sol', fa: 'Clé de fa', both: 'Deux clés' },
+    list: listJoin('et'),
+    withArticle: (n) => `un ${n}`,
+    ord: (n) => (n === 1 ? '1re' : `${n}e`),
+    position(rel) {
+      const f = (n) => (n === 1 ? '1re' : `${n}e`);  // ligne (féminin)
+      const m = (n) => (n === 1 ? '1er' : `${n}e`);  // interligne (masculin)
+      if (rel >= 0 && rel <= 8) return rel % 2 === 0 ? `${f(rel / 2 + 1)} ligne` : `${m((rel + 1) / 2)} interligne`;
+      if (rel > 8) {
+        const k = rel - 8;
+        if (k % 2 === 0) return `${f(k / 2)} ligne supplémentaire au-dessus`;
+        return k === 1 ? 'juste au-dessus de la portée' : `au-dessus de la ${f((k - 1) / 2)} ligne supplémentaire`;
+      }
+      const k = -rel;
+      if (k % 2 === 0) return `${f(k / 2)} ligne supplémentaire en dessous`;
+      return k === 1 ? 'juste sous la portée' : `sous la ${f((k - 1) / 2)} ligne supplémentaire`;
+    },
+    middleC: ', le Do central',
+    levels: {
+      1: { title: 'Les lignes', tip: 'Les 5 lignes, de bas en haut : Mi, Sol, Si, Ré, Fa. La clé de sol s’enroule autour de la 2e ligne : c’est le Sol.' },
+      2: { title: 'Les interlignes', tip: 'Les 4 interlignes, de bas en haut : Fa, La, Do, Mi.' },
+      3: { title: 'Toute la portée', tip: 'Juste sous la portée : Ré. Juste au-dessus : Sol.' },
+      4: { title: 'Les lignes', tip: 'Les 5 lignes, de bas en haut : Sol, Si, Ré, Fa, La. Les deux points de la clé de fa entourent la 4e ligne : c’est le Fa.' },
+      5: { title: 'Les interlignes', tip: 'Les 4 interlignes, de bas en haut : La, Do, Mi, Sol.' },
+      6: { title: 'Toute la portée', tip: 'Juste sous la portée : Fa. Juste au-dessus : Si.' },
+      7: { title: 'Le miroir du Do central', tip: 'Le Do central est sur la ligne supplémentaire entre les deux portées. À même distance du Do, les notes se répondent en miroir : Ré et Si, Mi et La, Fa et Sol.' },
+      8: { title: 'Lignes supplémentaires', tip: 'Repère les Do : 2 lignes supplémentaires au-dessus de la clé de sol, 2 lignes supplémentaires sous la clé de fa. Compte à partir de là.' },
+      9: { title: 'Défi chrono', tip: (s, p) => `${s} secondes pour un maximum de bonnes réponses. Chaque erreur coûte ${p} secondes.` }
+    },
+    ui: {
+      tabLessons: 'Leçons', tabExercises: 'Exercices', tabsAria: 'Contenu',
+      heroTitle: 'Salut, little musician !',
+      heroText: 'Une note apparaît sur la portée : dis son nom à voix haute (do, ré, mi, fa, sol, la, si). Commence par les leçons, ou va directement aux exercices.',
+      tagline: 'Chaque grand talent a commencé petit.',
+      skipNotice: 'Déjà à l’aise ? Commence directement par la clé de fa, ou touche un niveau verrouillé pour le passer.',
+      reset: 'Réinitialiser la progression', resetConfirm: 'Cliquer encore pour tout effacer',
+      privacyLink: 'Confidentialité',
+      back: 'Retour', lang: 'Langue',
+      voiceOn: 'Réponse à la voix : activée', voiceOff: 'Réponse à la voix : désactivée',
+      voiceNone: 'Reconnaissance vocale indisponible dans ce navigateur',
+      soundOn: 'Son des notes : activé', soundOff: 'Son des notes : coupé',
+      voiceNoticeOn: 'Le micro n’écoute que pendant les exercices. Avec Chrome, le son passe par le service en ligne de Google.',
+      voiceNoticeOff: 'Réponse à la voix désactivée (icône micro en haut) : réponds avec les boutons ou les touches 1 à 7.',
+      voiceNoticeNone: 'Ce navigateur ne propose pas la reconnaissance vocale (c’est le cas de Firefox). Pour jouer à voix haute, ouvre la page dans Chrome ou Safari. Ici, tu peux répondre avec les boutons.',
+      kbdVoice: 'Dis le nom de la note, ou utilise les boutons', kbdKeys: 'Clavier : touches 1 à 7, I pour l’indice',
+      hint: 'Indice',
+      hintText: (clefIn, line, ref) => `Repère : ${clefIn}, la ${line} ligne est le <strong>${ref}</strong>. Compte à partir de là.`,
+      level: (id) => `Niveau ${id}`,
+      jumpTag: 'passage direct',
+      eyebrow: (id, group, tag) => `Niveau ${id} : ${group}${tag ? ` (${tag})` : ''}`,
+      statNote: (i, n) => `Note ${i} / ${n}`,
+      statCorrect: (n) => `${n} juste${n > 1 ? 's' : ''}`,
+      statChrono: (n) => `${n} bonne${n > 1 ? 's' : ''}`,
+      metaLocked: 'Verrouillé, tu peux le passer',
+      metaNotes: (n) => `${n} notes`, metaSeconds: (n) => `${n} secondes`, metaRecord: (n) => `Record : ${n} notes`,
+      sectionDone: (d, t) => `${d} / ${t} terminé${d > 1 ? 's' : ''}`,
+      starsAria: (n) => `${n} étoile${n > 1 ? 's' : ''} sur 3`,
+      lockedAria: ' (verrouillé, possibilité de le passer directement)',
+      answersAria: 'Choisis le nom de la note',
+      staffAria: (clef) => `${clef} : quelle est cette note ?`,
+      micListening: 'À l’écoute : dis le nom de la note', micStarting: 'Activation du micro…', micOff: 'Micro coupé',
+      micRetry: 'Relancer le micro',
+      micNoResponse: 'Le micro ne répond pas. Vérifie l’autorisation du micro, ou réponds avec les boutons.',
+      micErrors: {
+        'not-allowed': 'Micro refusé. Autorise le micro pour ce site, puis touche ici.',
+        'service-not-allowed': 'Reconnaissance vocale bloquée par le navigateur. Réponds avec les boutons.',
+        'audio-capture': 'Aucun micro détecté. Réponds avec les boutons.',
+        'network': 'La reconnaissance vocale a besoin d’Internet. Touche ici pour réessayer.',
+        'language-not-supported': 'Le français n’est pas disponible pour la voix dans ce navigateur.'
+      },
+      heard: (t) => `Entendu : « ${t} »`,
+      heardSentence: ' : dis seulement le nom de la note',
+      heardUnknown: ' : ce n’est pas un nom de note',
+      yes: (n) => `Oui, c’est ${n}.`,
+      no: (n) => `Non, c’est <strong>${n}</strong>.`,
+      mirror: (n) => `Miroir : de l’autre côté du Do central, au même écart, on trouve ${n}.`,
+      resultPerfect: 'Sans faute, little musician !',
+      resultPassed: 'Niveau réussi, little musician !',
+      resultFailed: (p, t) => `Il faut ${p} bonnes réponses sur ${t} pour réussir. Relis l’astuce et réessaie.`,
+      validated: (list, n) => `${n > 1 ? 'Niveaux validés' : 'Niveau validé'} : ${list}.`,
+      jumpFailed: 'Les niveaux précédents restent à faire, ou réessaie le passage direct.',
+      unlocked: (list) => `Nouveau niveau débloqué : ${list}.`,
+      hintsUsed: (n) => `Indices utilisés : ${n}.`,
+      chronoScore: (n, s) => `${n} note${n > 1 ? 's' : ''} en ${s} secondes`,
+      newRecord: 'Nouveau record, little musician !', currentRecord: (n) => `Record actuel : ${n} notes.`,
+      missedTitle: 'Notes à revoir',
+      missedItem: (name, clefIn, pos, count) => `<strong>${name}</strong> ${clefIn} : ${pos}${count > 1 ? ` (${count} fois)` : ''}`,
+      retry: 'Rejouer', nextLevel: 'Niveau suivant', allLevels: 'Tous les niveaux',
+      jumpEyebrow: 'Passer directement',
+      jumpText: (p, t, missing) => `Tu te sens à l’aise ? Joue ce niveau directement. Si tu le réussis (${p} sur ${t}), ${missing.length > 1 ? `les niveaux ${fr.list(missing)} seront validés` : `le niveau ${missing[0]} sera validé`}.`,
+      jumpChrono: 'Tu peux jouer le défi chrono tout de suite. Il ne valide pas les niveaux précédents.',
+      cancel: 'Annuler', tryIt: 'Essayer',
+      prev: 'Précédent', next: 'Suivant', practice: (n) => `S’entraîner : niveau ${n}`, nextLesson: 'Leçon suivante', finish: 'Terminer',
+      lessonEyebrow: (id, i, n) => `Leçon ${id}, étape ${i} sur ${n}`,
+      lessonRead: 'Lue ✓', lessonSteps: (n) => `${n} étapes`,
+      lessonAria: (id, title, done) => `Leçon ${id} : ${title}${done ? ' (lue)' : ''}`,
+      levelAria: (id, title) => `Niveau ${id} : ${title}`,
+      installBtn: 'Installer doremi', installTitle: 'Installer doremi',
+      installIosIntro: 'Sur iPhone et iPad, on installe doremi depuis Safari :',
+      installIosSteps: ['Touche le bouton Partager', 'Choisis « Sur l’écran d’accueil ».', 'Touche « Ajouter ».'],
+      installIosVoice: 'Attention : sur iPhone et iPad, la réponse à la voix risque de ne pas marcher dans l’app installée. Pour jouer à voix haute, garde doremi ouvert dans Safari.',
+      ok: 'Compris', close: 'Fermer',
+      voiceNoticeIosApp: 'Dans l’app installée sur iPhone ou iPad, la voix n’est pas disponible. Pour jouer à voix haute, ouvre doremi dans Safari. Ici, réponds avec les boutons.',
+      feedbackLink: 'Donner mon avis', feedbackTitle: 'Donne ton avis',
+      feedbackText: 'Une idée, un bug, une note mal reconnue ? Ton avis aide à améliorer doremi.',
+      feedbackSafety: 'Demande à un adulte de t’aider. N’écris pas ton nom, ton adresse ni ton numéro de téléphone.',
+      feedbackOutside: 'Le formulaire et l’e-mail ne font pas partie de doremi : ce que tu y écris est géré par ce service.',
+      feedbackForm: 'Ouvrir le formulaire', feedbackEmail: 'Écrire un e-mail',
+      feedbackSubject: 'doremi : mon avis',
+      feedbackBody: (v) => `Ce qui marche bien :\n\n\nCe qui ne marche pas :\n\n\nUne idée :\n\n\n(doremi ${v}, en français)`
+    },
+    privacy: {
+      eyebrow: 'Bienvenue sur doremi',
+      title: 'Salut, little musician !',
+      intro: 'doremi est là pour t’aider à apprendre à lire les notes. Ici, rien n’est enregistré et rien n’est collecté :',
+      points: [
+        'Pas de compte, pas de nom, pas de publicité.',
+        'Tes étoiles restent seulement sur cet appareil.',
+        'Le micro écoute seulement pendant les exercices, pour reconnaître ta réponse. doremi ne garde aucun son.'
+      ],
+      parentsTitle: 'Pour les parents et les enseignants',
+      parents: [
+        'doremi n’a ni serveur, ni compte, ni cookie, ni outil de statistiques. La progression est gardée dans le navigateur (stockage local) et s’efface avec « Réinitialiser la progression ».',
+        'La reconnaissance vocale est fournie par le navigateur, pas par doremi. Dans Chrome, le son est envoyé au service en ligne de Google pour être transformé en texte ; dans Safari, il peut passer par le service d’Apple. Pour l’éviter, désactivez la voix (icône micro) : on répond alors avec les boutons.',
+        'Le site est hébergé sur GitHub Pages : comme pour tout site web, l’hébergeur reçoit l’adresse IP de connexion.',
+        'Une fois installée, l’app garde seulement ses propres fichiers sur l’appareil, pour fonctionner sans Internet (la voix dans Chrome a toujours besoin d’Internet).'
+      ],
+      parentsFeedback: 'Le bouton « Donner mon avis » ouvre un formulaire ou un e-mail extérieurs à doremi : ce qui y est écrit est géré par ce service. Merci d’accompagner l’enfant et de ne pas indiquer de données personnelles.',
+      langLabel: 'Choisis ta langue',
+      ok: 'C’est parti !'
+    },
+    fig: {
+      midC: 'Do central', line: 'ligne', space: 'interligne', leftHand: 'Main gauche', rightHand: 'Main droite',
+      capG: 'G est devenu la clé de sol', capF: 'F est devenu la clé de fa',
+      capLowG: 'Clé de sol : 4 lignes en plus', capLowF: 'Clé de fa : dans la portée'
+    },
+    lessons: {
+      1: {
+        title: 'À quoi sert une clé ?',
+        slides: [
+          { title: 'Une portée sans clé', body: '<p>Une portée, ce sont <strong>5 lignes</strong> et <strong>4 interlignes</strong> (les espaces entre les lignes). Les notes se placent sur les lignes ou dans les interlignes.</p><p>Mais sans clé, on ne sait pas quelle note est où. Cette ronde peut être n’importe quelle note.</p>' },
+          { title: 'La clé donne un repère', body: '<p>La clé se place au début de la portée. Elle donne le nom <strong>d’une seule ligne</strong>.</p><p>Ensuite, on compte : ligne, interligne, ligne… chaque position est la note suivante. Do, ré, mi, fa, sol, la, si, puis de nouveau do.</p>' },
+          { title: 'Une lettre devenue un dessin', body: '<p>Au Moyen Âge (XI<sup>e</sup> siècle), on écrivait une <strong>lettre</strong> au début d’une ligne pour dire quelle note elle portait. Avec le temps, ces lettres sont devenues des dessins : le <strong>G</strong> est devenu la clé de sol, le <strong>F</strong> la clé de fa (et le C la clé d’ut, pour do).</p><p>En anglais, les notes ont gardé ces lettres : C D E F G A B = do ré mi fa sol la si.</p>' }
+        ]
+      },
+      2: {
+        title: 'La clé de sol',
+        slides: [
+          { title: 'La ligne du Sol', body: '<p>La clé de sol s’enroule autour de la <strong>2<sup>e</sup> ligne</strong> (on compte toujours les lignes <strong>du bas vers le haut</strong>).</p><p>Une note sur cette ligne est un <strong>Sol</strong>. C’est ton premier repère.</p>' },
+          { title: 'Les lignes : Mi, Sol, Si, Ré, Fa', body: '<p>De bas en haut, les 5 lignes sont : <strong>Mi, Sol, Si, Ré, Fa</strong>.</p><p>D’une ligne à la suivante, on saute une note : Mi (fa) Sol (la) Si…</p>' },
+          { title: 'Les interlignes : Fa, La, Do, Mi', body: '<p>De bas en haut, les 4 interlignes sont : <strong>Fa, La, Do, Mi</strong>.</p><p>Le Do du 3<sup>e</sup> interligne est un bon repère : retiens-le.</p>' },
+          { title: 'Pour les sons aigus', body: '<p>La clé de sol sert aux sons <strong>moyens et aigus</strong> : la main droite du piano, les voix de femmes et d’enfants, le violon, la flûte.</p><p>Juste sous la portée : Ré. Juste au-dessus : Sol.</p>' }
+        ]
+      },
+      3: {
+        title: 'La clé de fa : pourquoi ?',
+        slides: [
+          { title: 'Le problème des sons graves', body: '<p>C’est <strong>le même Do</strong>, deux fois. En clé de sol, un son grave tombe très bas : il faut ajouter beaucoup de <strong>lignes supplémentaires</strong>, et c’est difficile à lire.</p><p>La clé de fa place la portée plus bas. Les sons graves tiennent dans les 5 lignes.</p>' },
+          { title: 'Une clé plus ancienne', body: '<p>La clé de fa n’a pas été ajoutée après la clé de sol : elle est <strong>plus ancienne</strong>. Au Moyen Âge, on utilisait surtout la clé d’ut (do), et on passait à la clé de fa quand la mélodie descendait trop bas. La clé de sol est arrivée plus tard.</p><p>Aujourd’hui, la clé de fa sert à la <strong>main gauche du piano</strong>, aux voix d’hommes graves, au violoncelle, au basson et à la contrebasse.</p>' },
+          { title: 'La ligne du Fa', body: '<p>Les deux points de la clé de fa entourent la <strong>4<sup>e</sup> ligne</strong> (en comptant du bas).</p><p>Une note sur cette ligne est un <strong>Fa</strong>. C’est le repère de la clé de fa.</p>' },
+          { title: 'Les lignes : Sol, Si, Ré, Fa, La', body: '<p>De bas en haut, les 5 lignes sont : <strong>Sol, Si, Ré, Fa, La</strong>.</p>' },
+          { title: 'Les interlignes : La, Do, Mi, Sol', body: '<p>De bas en haut, les 4 interlignes sont : <strong>La, Do, Mi, Sol</strong>.</p><p>Le Do du 2<sup>e</sup> interligne est un bon repère.</p>' }
+        ]
+      },
+      4: {
+        title: 'Le miroir et les deux mains',
+        slides: [
+          { title: 'Deux portées, un Do au milieu', body: '<p>Au piano, on lit deux portées en même temps : la clé de sol en haut, la clé de fa en bas.</p><p>Entre les deux, une seule petite ligne : le <strong>Do central</strong>. Il appartient aux deux portées. (En France, on l’appelle aussi Do3 ; en anglais, C4.)</p>' },
+          { title: 'Les deux repères sont symétriques', body: '<p>Pars du Do central et monte de 5 notes : Do, Ré, Mi, Fa, <strong>Sol</strong>. Tu arrives sur la ligne de la clé de sol.</p><p>Pars du Do central et descends de 5 notes : Do, Si, La, Sol, <strong>Fa</strong>. Tu arrives sur la ligne de la clé de fa.</p><p>Les deux clés sont le <strong>reflet</strong> l’une de l’autre, de chaque côté du Do.</p>' },
+          { title: 'Main droite, main gauche', body: '<p>Pose tes <strong>deux pouces</strong> sur le Do central.</p><p><strong>Main droite</strong> (clé de sol) : tes doigts montent Do, Ré, Mi, Fa, Sol. Le petit doigt tombe sur le <strong>Sol</strong>.</p><p><strong>Main gauche</strong> (clé de fa) : tes doigts descendent Do, Si, La, Sol, Fa. Le petit doigt tombe sur le <strong>Fa</strong>.</p><p>Tes mains sont en miroir, comme les deux clés.</p>' },
+          { title: 'Les paires miroir', body: '<p>À la même distance du Do central, en haut et en bas : <strong>Ré et Si</strong>, <strong>Mi et La</strong>, <strong>Fa et Sol</strong>.</p><table class="mirror-table"><thead><tr><th></th><th>Clé de sol<br><small>du bas vers le haut</small></th><th>Clé de fa<br><small>du haut vers le bas</small></th></tr></thead><tbody><tr><th>Lignes</th><td>Mi Sol Si Ré Fa</td><td>La Fa Ré Si Sol</td></tr><tr><th>Interlignes</th><td>Fa La Do Mi</td><td>Sol Mi Do La</td></tr></tbody></table>' }
+        ]
+      },
+      5: {
+        title: 'Les repères : trouver le Do',
+        slides: [
+          { title: 'Partir d’un repère', body: '<p>Pas besoin d’apprendre chaque note par cœur. Retiens quelques <strong>repères sûrs</strong>, puis compte à partir d’eux.</p><p>Le meilleur repère : <strong>le Do</strong>. Voici les 5 Do à connaître, du grave à l’aigu.</p>' },
+          { title: 'Les 5 Do', body: '<ol class="slide-list"><li><strong>Do grave</strong> : 2 lignes supplémentaires sous la clé de fa.</li><li><strong>Do de la clé de fa</strong> : 2<sup>e</sup> interligne.</li><li><strong>Do central</strong> : 1 ligne supplémentaire, entre les deux portées.</li><li><strong>Do de la clé de sol</strong> : 3<sup>e</sup> interligne.</li><li><strong>Do aigu</strong> : 2 lignes supplémentaires au-dessus de la clé de sol.</li></ol>' },
+          { title: 'La règle de l’octave', body: '<p>D’un Do au Do suivant (une <strong>octave</strong>), on passe toujours d’une ligne à un interligne, ou l’inverse.</p><p>C’est vrai pour toutes les notes : si tu connais un Do sur une ligne, le Do au-dessus est dans un interligne.</p>' },
+          { title: 'Compter depuis le Do', body: '<p>Trouve le Do le plus proche, puis compte une note à la fois. En montant : Do, Ré, Mi… En descendant : Do, Si, La…</p><p>Ici : Do, Si, <strong>La</strong>. Toute note est à <strong>3 pas au plus</strong> d’un Do. Les lignes de la clé (Sol, Fa) sont des repères en plus.</p>' },
+          { title: 'Sauter de ligne en ligne', body: '<p>Pour aller plus vite : d’une ligne à la ligne suivante, on saute une note.</p><p>Depuis le Do central : <strong>Do, Mi, Sol, Si, Ré, Fa</strong>. Même chose d’un interligne à l’autre.</p>' }
+        ]
+      }
+    }
+  };
+
+  // ------------------------------------------------------------------ ENGLISH
+  const en = {
+    meta: { htmlLang: 'en', name: 'English', speech: 'en-US', title: 'doremi, read music notes out loud' },
+    notes: ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
+    voiceWords: [
+      ['c', 'see', 'sea', 'cee'],
+      ['d', 'dee'],
+      ['e', 'ee'],
+      ['f', 'ef', 'eff'],
+      ['g', 'gee', 'ji'],
+      ['a', 'ay', 'aye'],
+      ['b', 'be', 'bee']
+    ],
+    fillers: ['um', 'uh', 'er', 'erm', 'hmm', 'mm'],
+    phrases: ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
+    clefs: {
+      sol: { label: 'Treble clef', in: 'in the treble clef' },
+      fa: { label: 'Bass clef', in: 'in the bass clef' }
+    },
+    groups: { sol: 'Treble clef', fa: 'Bass clef', both: 'Both clefs' },
+    list: listJoin('and'),
+    withArticle: (n) => (['A', 'E', 'F'].includes(n) ? `an ${n}` : `a ${n}`),
+    ord: (n) => `${n}${['st', 'nd', 'rd'][n - 1] || 'th'}`,
+    position(rel) {
+      const o = en.ord;
+      if (rel >= 0 && rel <= 8) return rel % 2 === 0 ? `${o(rel / 2 + 1)} line` : `${o((rel + 1) / 2)} space`;
+      if (rel > 8) {
+        const k = rel - 8;
+        if (k % 2 === 0) return `${o(k / 2)} ledger line above`;
+        return k === 1 ? 'just above the staff' : `above the ${o((k - 1) / 2)} ledger line`;
+      }
+      const k = -rel;
+      if (k % 2 === 0) return `${o(k / 2)} ledger line below`;
+      return k === 1 ? 'just below the staff' : `below the ${o((k - 1) / 2)} ledger line`;
+    },
+    middleC: ', middle C',
+    levels: {
+      1: { title: 'The lines', tip: 'The 5 lines, from bottom to top: E, G, B, D, F. The treble clef curls around the 2nd line: that’s G.' },
+      2: { title: 'The spaces', tip: 'The 4 spaces, from bottom to top: F, A, C, E.' },
+      3: { title: 'The whole staff', tip: 'Just below the staff: D. Just above: G.' },
+      4: { title: 'The lines', tip: 'The 5 lines, from bottom to top: G, B, D, F, A. The two dots of the bass clef sit around the 4th line: that’s F.' },
+      5: { title: 'The spaces', tip: 'The 4 spaces, from bottom to top: A, C, E, G.' },
+      6: { title: 'The whole staff', tip: 'Just below the staff: F. Just above: B.' },
+      7: { title: 'The middle C mirror', tip: 'Middle C sits on the small line between the two staves. At the same distance from C, notes mirror each other: D and B, E and A, F and G.' },
+      8: { title: 'Ledger lines', tip: 'Find the Cs: 2 ledger lines above the treble clef, 2 ledger lines below the bass clef. Count from there.' },
+      9: { title: 'Time challenge', tip: (s, p) => `${s} seconds to get as many right as you can. Each mistake costs ${p} seconds.` }
+    },
+    ui: {
+      tabLessons: 'Lessons', tabExercises: 'Practice', tabsAria: 'Content',
+      heroTitle: 'Hey, little musician!',
+      heroText: 'A note appears on the staff: say its name out loud (C, D, E, F, G, A, B). Start with the lessons, or jump straight into practice.',
+      tagline: 'Every big talent starts little.',
+      skipNotice: 'Already confident? Start with the bass clef, or tap a locked level to skip ahead.',
+      reset: 'Reset progress', resetConfirm: 'Click again to erase everything',
+      privacyLink: 'Privacy',
+      back: 'Back', lang: 'Language',
+      voiceOn: 'Answer by voice: on', voiceOff: 'Answer by voice: off',
+      voiceNone: 'Speech recognition is not available in this browser',
+      soundOn: 'Note sounds: on', soundOff: 'Note sounds: off',
+      voiceNoticeOn: 'The microphone only listens during exercises. In Chrome, the sound goes through Google’s online service.',
+      voiceNoticeOff: 'Answer by voice is off (microphone icon at the top): use the buttons or keys 1 to 7.',
+      voiceNoticeNone: 'This browser has no speech recognition (Firefox, for example). To play out loud, open the page in Chrome or Safari. Here, you can answer with the buttons.',
+      kbdVoice: 'Say the note name, or use the buttons', kbdKeys: 'Keyboard: keys 1 to 7, H for a hint',
+      hint: 'Hint',
+      hintText: (clefIn, line, ref) => `Landmark: ${clefIn}, the ${line} line is <strong>${ref}</strong>. Count from there.`,
+      level: (id) => `Level ${id}`,
+      jumpTag: 'skip ahead',
+      eyebrow: (id, group, tag) => `Level ${id}: ${group}${tag ? ` (${tag})` : ''}`,
+      statNote: (i, n) => `Note ${i} / ${n}`,
+      statCorrect: (n) => `${n} right`,
+      statChrono: (n) => `${n} right`,
+      metaLocked: 'Locked, but you can skip to it',
+      metaNotes: (n) => `${n} notes`, metaSeconds: (n) => `${n} seconds`, metaRecord: (n) => `Best: ${n} notes`,
+      sectionDone: (d, t) => `${d} / ${t} done`,
+      starsAria: (n) => `${n} star${n > 1 ? 's' : ''} out of 3`,
+      lockedAria: ' (locked, you can skip to it)',
+      answersAria: 'Choose the note name',
+      staffAria: (clef) => `${clef}: which note is this?`,
+      micListening: 'Listening: say the note name', micStarting: 'Starting the microphone…', micOff: 'Microphone off',
+      micRetry: 'Restart the microphone',
+      micNoResponse: 'The microphone is not responding. Check the microphone permission, or answer with the buttons.',
+      micErrors: {
+        'not-allowed': 'Microphone blocked. Allow the microphone for this site, then tap here.',
+        'service-not-allowed': 'Speech recognition is blocked by the browser. Answer with the buttons.',
+        'audio-capture': 'No microphone found. Answer with the buttons.',
+        'network': 'Speech recognition needs the internet. Tap here to try again.',
+        'language-not-supported': 'English is not available for voice in this browser.'
+      },
+      heard: (t) => `Heard: “${t}”`,
+      heardSentence: ': just say the note name',
+      heardUnknown: ': that’s not a note name',
+      yes: (n) => `Yes, it’s ${n}.`,
+      no: (n) => `No, it’s <strong>${n}</strong>.`,
+      mirror: (n) => `Mirror: on the other side of middle C, at the same distance, you find ${n}.`,
+      resultPerfect: 'Perfect, little musician!',
+      resultPassed: 'Level passed, little musician!',
+      resultFailed: (p, t) => `You need ${p} right answers out of ${t} to pass. Read the tip again and have another go.`,
+      validated: (list, n) => `${n > 1 ? 'Levels' : 'Level'} completed: ${list}.`,
+      jumpFailed: 'The earlier levels are still waiting for you, or try skipping ahead again.',
+      unlocked: (list) => `New level unlocked: ${list}.`,
+      hintsUsed: (n) => `Hints used: ${n}.`,
+      chronoScore: (n, s) => `${n} note${n > 1 ? 's' : ''} in ${s} seconds`,
+      newRecord: 'New record, little musician!', currentRecord: (n) => `Current best: ${n} notes.`,
+      missedTitle: 'Notes to review',
+      missedItem: (name, clefIn, pos, count) => `<strong>${name}</strong> ${clefIn}: ${pos}${count > 1 ? ` (${count} times)` : ''}`,
+      retry: 'Play again', nextLevel: 'Next level', allLevels: 'All levels',
+      jumpEyebrow: 'Skip ahead',
+      jumpText: (p, t, missing) => `Feeling confident? Play this level now. If you pass it (${p} out of ${t}), ${missing.length > 1 ? `levels ${en.list(missing)} will be completed` : `level ${missing[0]} will be completed`}.`,
+      jumpChrono: 'You can play the time challenge right away. It doesn’t complete earlier levels.',
+      cancel: 'Cancel', tryIt: 'Try it',
+      prev: 'Back', next: 'Next', practice: (n) => `Practice: level ${n}`, nextLesson: 'Next lesson', finish: 'Finish',
+      lessonEyebrow: (id, i, n) => `Lesson ${id}, step ${i} of ${n}`,
+      lessonRead: 'Done ✓', lessonSteps: (n) => `${n} steps`,
+      lessonAria: (id, title, done) => `Lesson ${id}: ${title}${done ? ' (done)' : ''}`,
+      levelAria: (id, title) => `Level ${id}: ${title}`,
+      installBtn: 'Install doremi', installTitle: 'Install doremi',
+      installIosIntro: 'On iPhone and iPad, you install doremi from Safari:',
+      installIosSteps: ['Tap the Share button', 'Choose “Add to Home Screen”.', 'Tap “Add”.'],
+      installIosVoice: 'Note: on iPhone and iPad, answering by voice may not work in the installed app. To play out loud, keep doremi open in Safari.',
+      ok: 'Got it', close: 'Close',
+      voiceNoticeIosApp: 'In the installed app on iPhone or iPad, voice is not available. To play out loud, open doremi in Safari. Here, answer with the buttons.',
+      feedbackLink: 'Give feedback', feedbackTitle: 'Tell us what you think',
+      feedbackText: 'An idea, a bug, a note that wasn’t recognised? Your feedback helps make doremi better.',
+      feedbackSafety: 'Ask a grown-up to help you. Don’t write your name, your address or your phone number.',
+      feedbackOutside: 'The form and the e-mail are not part of doremi: what you write there is handled by that service.',
+      feedbackForm: 'Open the form', feedbackEmail: 'Write an e-mail',
+      feedbackSubject: 'doremi: feedback',
+      feedbackBody: (v) => `What works well:\n\n\nWhat doesn’t work:\n\n\nAn idea:\n\n\n(doremi ${v}, in English)`
+    },
+    privacy: {
+      eyebrow: 'Welcome to doremi',
+      title: 'Hey, little musician!',
+      intro: 'doremi is here to help you learn to read music. Nothing is recorded and nothing is collected:',
+      points: [
+        'No account, no name, no ads.',
+        'Your stars stay only on this device.',
+        'The microphone only listens during exercises, to understand your answer. doremi keeps no sound.'
+      ],
+      parentsTitle: 'For parents and teachers',
+      parents: [
+        'doremi has no server, no account, no cookies and no analytics. Progress is kept in the browser (local storage) and can be erased with “Reset progress”.',
+        'Speech recognition is provided by the browser, not by doremi. In Chrome, the sound is sent to Google’s online service to be turned into text; in Safari, it may go through Apple’s service. To avoid this, turn voice off (microphone icon): answers are then given with the buttons.',
+        'The site is hosted on GitHub Pages: like any website host, it receives the visitor’s IP address.',
+        'Once installed, the app only keeps its own files on the device, so it works without the internet (voice in Chrome still needs the internet).'
+      ],
+      parentsFeedback: 'The “Give feedback” button opens a form or an e-mail outside doremi: what is written there is handled by that service. Please help the child and leave out personal details.',
+      langLabel: 'Choose your language',
+      ok: 'Let’s go!'
+    },
+    fig: {
+      midC: 'Middle C', line: 'line', space: 'space', leftHand: 'Left hand', rightHand: 'Right hand',
+      capG: 'G became the treble clef', capF: 'F became the bass clef',
+      capLowG: 'Treble clef: 4 extra lines', capLowF: 'Bass clef: inside the staff'
+    },
+    lessons: {
+      1: {
+        title: 'What is a clef for?',
+        slides: [
+          { title: 'A staff without a clef', body: '<p>A staff has <strong>5 lines</strong> and <strong>4 spaces</strong> between them. Notes sit on the lines or in the spaces.</p><p>But without a clef, nobody knows which note is where. This note could be any note.</p>' },
+          { title: 'The clef gives a landmark', body: '<p>The clef sits at the start of the staff. It names <strong>just one line</strong>.</p><p>Then you count: line, space, line… each position is the next note. C, D, E, F, G, A, B, then C again.</p>' },
+          { title: 'A letter that became a drawing', body: '<p>In the Middle Ages (11th century), people wrote a <strong>letter</strong> at the start of a line to show which note it carried. Over time, the letters became drawings: <strong>G</strong> became the treble clef (also called G clef), <strong>F</strong> became the bass clef (F clef).</p><p>That’s why English still names notes with letters. In French and Italian, they are called do, ré, mi, fa, sol, la, si.</p>' }
+        ]
+      },
+      2: {
+        title: 'The treble clef',
+        slides: [
+          { title: 'The G line', body: '<p>The treble clef curls around the <strong>2nd line</strong> (always count lines <strong>from the bottom up</strong>).</p><p>A note on this line is a <strong>G</strong>. That’s your first landmark.</p>' },
+          { title: 'The lines: E, G, B, D, F', body: '<p>From bottom to top, the 5 lines are: <strong>E, G, B, D, F</strong>.</p><p>A popular way to remember: <em>Every Good Boy Deserves Fruit</em>.</p>' },
+          { title: 'The spaces: F, A, C, E', body: '<p>From bottom to top, the 4 spaces spell <strong>F, A, C, E</strong>: “face”.</p><p>The C in the 3rd space is a good landmark: remember it.</p>' },
+          { title: 'For high sounds', body: '<p>The treble clef is for <strong>middle and high</strong> sounds: the right hand on the piano, women’s and children’s voices, violin, flute.</p><p>Just below the staff: D. Just above: G.</p>' }
+        ]
+      },
+      3: {
+        title: 'The bass clef: why?',
+        slides: [
+          { title: 'The problem with low sounds', body: '<p>This is <strong>the same C</strong>, twice. In the treble clef, a low sound falls far below the staff: you need lots of <strong>ledger lines</strong>, and it’s hard to read.</p><p>The bass clef moves the staff lower. Low sounds fit inside the 5 lines.</p>' },
+          { title: 'An older clef', body: '<p>The bass clef wasn’t added after the treble clef: it is <strong>older</strong>. In the Middle Ages, people mostly used the C clef, and switched to the F clef when the melody went too low. The treble clef came later.</p><p>Today, the bass clef is used for the <strong>left hand on the piano</strong>, low men’s voices, cello, bassoon and double bass.</p>' },
+          { title: 'The F line', body: '<p>The two dots of the bass clef sit around the <strong>4th line</strong> (counting from the bottom).</p><p>A note on this line is an <strong>F</strong>. That’s the bass clef’s landmark.</p>' },
+          { title: 'The lines: G, B, D, F, A', body: '<p>From bottom to top, the 5 lines are: <strong>G, B, D, F, A</strong>.</p><p>A popular way to remember: <em>Good Boys Do Fine Always</em>.</p>' },
+          { title: 'The spaces: A, C, E, G', body: '<p>From bottom to top, the 4 spaces are: <strong>A, C, E, G</strong> (<em>All Cows Eat Grass</em>).</p><p>The C in the 2nd space is a good landmark.</p>' }
+        ]
+      },
+      4: {
+        title: 'The mirror and your two hands',
+        slides: [
+          { title: 'Two staves, one C in the middle', body: '<p>On the piano, you read two staves at once: the treble clef on top, the bass clef below.</p><p>Between them is one small line: <strong>middle C</strong>. It belongs to both staves. (Its full name is C4.)</p>' },
+          { title: 'The two landmarks are symmetrical', body: '<p>Start on middle C and go up 5 notes: C, D, E, F, <strong>G</strong>. You land on the treble clef line.</p><p>Start on middle C and go down 5 notes: C, B, A, G, <strong>F</strong>. You land on the bass clef line.</p><p>The two clefs are <strong>mirror images</strong> of each other, on each side of C.</p>' },
+          { title: 'Right hand, left hand', body: '<p>Put your <strong>two thumbs</strong> on middle C.</p><p><strong>Right hand</strong> (treble clef): your fingers go up C, D, E, F, G. Your little finger lands on <strong>G</strong>.</p><p><strong>Left hand</strong> (bass clef): your fingers go down C, B, A, G, F. Your little finger lands on <strong>F</strong>.</p><p>Your hands are mirror images, just like the two clefs.</p>' },
+          { title: 'Mirror pairs', body: '<p>At the same distance from middle C, above and below: <strong>D and B</strong>, <strong>E and A</strong>, <strong>F and G</strong>.</p><table class="mirror-table"><thead><tr><th></th><th>Treble clef<br><small>bottom to top</small></th><th>Bass clef<br><small>top to bottom</small></th></tr></thead><tbody><tr><th>Lines</th><td>E G B D F</td><td>A F D B G</td></tr><tr><th>Spaces</th><td>F A C E</td><td>G E C A</td></tr></tbody></table>' }
+        ]
+      },
+      5: {
+        title: 'Landmarks: find the C',
+        slides: [
+          { title: 'Start from a landmark', body: '<p>No need to learn every note by heart. Remember a few <strong>safe landmarks</strong>, then count from them.</p><p>The best landmark: <strong>C</strong>. Here are the 5 Cs to know, from low to high.</p>' },
+          { title: 'The 5 Cs', body: '<ol class="slide-list"><li><strong>Low C</strong>: 2 ledger lines below the bass clef.</li><li><strong>Bass clef C</strong>: 2nd space.</li><li><strong>Middle C</strong>: 1 ledger line, between the two staves.</li><li><strong>Treble clef C</strong>: 3rd space.</li><li><strong>High C</strong>: 2 ledger lines above the treble clef.</li></ol>' },
+          { title: 'The octave rule', body: '<p>From one C to the next (an <strong>octave</strong>), you always go from a line to a space, or the other way round.</p><p>This works for every note: if you know a C on a line, the C above is in a space.</p>' },
+          { title: 'Count from C', body: '<p>Find the nearest C, then count one note at a time. Going up: C, D, E… Going down: C, B, A…</p><p>Here: C, B, <strong>A</strong>. Every note is <strong>3 steps or fewer</strong> from a C. The clef lines (G, F) are extra landmarks.</p>' },
+          { title: 'Jump from line to line', body: '<p>To go faster: from one line to the next line, you skip one note.</p><p>From middle C: <strong>C, E, G, B, D, F</strong>. Same thing from one space to the next.</p>' }
+        ]
+      }
+    }
+  };
+
+  // ------------------------------------------------------------------ DEUTSCH
+  const de = {
+    meta: { htmlLang: 'de', name: 'Deutsch', speech: 'de-DE', title: 'doremi, Noten laut lesen' },
+    notes: ['C', 'D', 'E', 'F', 'G', 'A', 'H'],
+    voiceWords: [
+      ['c', 'ce', 'zeh', 'tse', 'ze', 'cee'],
+      ['d', 'de', 'deh', 'dee'],
+      ['e', 'eh', 'ee'],
+      ['f', 'ef', 'eff'],
+      ['g', 'ge', 'geh', 'gee'],
+      ['a', 'aa'],
+      ['h', 'ha', 'hah', 'haa']
+    ],
+    // « äh » devient « ah » sans accent : on ne l'ignore pas, car ce serait trop proche de A
+    fillers: ['ahm', 'hm', 'hmm', 'mmh', 'also'],
+    phrases: ['C', 'D', 'E', 'F', 'G', 'A', 'H'],
+    clefs: {
+      sol: { label: 'Violinschlüssel', in: 'im Violinschlüssel' },
+      fa: { label: 'Bassschlüssel', in: 'im Bassschlüssel' }
+    },
+    groups: { sol: 'Violinschlüssel', fa: 'Bassschlüssel', both: 'Beide Schlüssel' },
+    list: listJoin('und'),
+    withArticle: (n) => `ein ${n}`,
+    ord: (n) => `${n}.`,
+    position(rel) {
+      if (rel >= 0 && rel <= 8) return rel % 2 === 0 ? `${rel / 2 + 1}. Linie` : `${(rel + 1) / 2}. Zwischenraum`;
+      if (rel > 8) {
+        const k = rel - 8;
+        if (k % 2 === 0) return `${k / 2}. Hilfslinie oben`;
+        return k === 1 ? 'direkt über den Notenlinien' : `über der ${(k - 1) / 2}. Hilfslinie`;
+      }
+      const k = -rel;
+      if (k % 2 === 0) return `${k / 2}. Hilfslinie unten`;
+      return k === 1 ? 'direkt unter den Notenlinien' : `unter der ${(k - 1) / 2}. Hilfslinie`;
+    },
+    middleC: ', das mittlere C',
+    levels: {
+      1: { title: 'Die Linien', tip: 'Die 5 Linien von unten nach oben: E, G, H, D, F. Der Violinschlüssel kringelt sich um die 2. Linie: Das ist das G.' },
+      2: { title: 'Die Zwischenräume', tip: 'Die 4 Zwischenräume von unten nach oben: F, A, C, E.' },
+      3: { title: 'Das ganze Notensystem', tip: 'Direkt unter den Notenlinien: D. Direkt darüber: G.' },
+      4: { title: 'Die Linien', tip: 'Die 5 Linien von unten nach oben: G, H, D, F, A. Die zwei Punkte des Bassschlüssels liegen um die 4. Linie: Das ist das F.' },
+      5: { title: 'Die Zwischenräume', tip: 'Die 4 Zwischenräume von unten nach oben: A, C, E, G.' },
+      6: { title: 'Das ganze Notensystem', tip: 'Direkt unter den Notenlinien: F. Direkt darüber: H.' },
+      7: { title: 'Der Spiegel am mittleren C', tip: 'Das mittlere C liegt auf der kleinen Linie zwischen den beiden Notensystemen. Im gleichen Abstand vom C spiegeln sich die Noten: D und H, E und A, F und G.' },
+      8: { title: 'Hilfslinien', tip: 'Such die Cs: 2 Hilfslinien über dem Violinschlüssel, 2 Hilfslinien unter dem Bassschlüssel. Zähle von dort aus.' },
+      9: { title: 'Zeit-Challenge', tip: (s, p) => `${s} Sekunden für so viele richtige Antworten wie möglich. Jeder Fehler kostet ${p} Sekunden.` }
+    },
+    ui: {
+      tabLessons: 'Lektionen', tabExercises: 'Üben', tabsAria: 'Inhalt',
+      heroTitle: 'Hallo, little musician!',
+      heroText: 'Eine Note erscheint auf den Notenlinien: Sag ihren Namen laut (C, D, E, F, G, A, H). Fang mit den Lektionen an oder üb gleich los.',
+      tagline: 'Jedes große Talent hat klein angefangen.',
+      skipNotice: 'Schon sicher? Fang direkt mit dem Bassschlüssel an oder tippe auf ein gesperrtes Level, um es zu überspringen.',
+      reset: 'Fortschritt zurücksetzen', resetConfirm: 'Noch einmal klicken, um alles zu löschen',
+      privacyLink: 'Datenschutz',
+      back: 'Zurück', lang: 'Sprache',
+      voiceOn: 'Antwort per Stimme: an', voiceOff: 'Antwort per Stimme: aus',
+      voiceNone: 'Spracherkennung ist in diesem Browser nicht verfügbar',
+      soundOn: 'Notenklang: an', soundOff: 'Notenklang: aus',
+      voiceNoticeOn: 'Das Mikrofon hört nur während der Übungen zu. In Chrome läuft der Ton über den Online-Dienst von Google.',
+      voiceNoticeOff: 'Antwort per Stimme ist aus (Mikrofon-Symbol oben): Antworte mit den Tasten oder den Zahlen 1 bis 7.',
+      voiceNoticeNone: 'Dieser Browser hat keine Spracherkennung (zum Beispiel Firefox). Um laut zu spielen, öffne die Seite in Chrome oder Safari. Hier kannst du mit den Tasten antworten.',
+      kbdVoice: 'Sag den Notennamen oder nutze die Tasten', kbdKeys: 'Tastatur: Zahlen 1 bis 7, T für einen Tipp',
+      hint: 'Tipp',
+      hintText: (clefIn, line, ref) => `Orientierung: ${clefIn} ist die ${line} Linie das <strong>${ref}</strong>. Zähle von dort aus.`,
+      level: (id) => `Level ${id}`,
+      jumpTag: 'übersprungen',
+      eyebrow: (id, group, tag) => `Level ${id}: ${group}${tag ? ` (${tag})` : ''}`,
+      statNote: (i, n) => `Note ${i} / ${n}`,
+      statCorrect: (n) => `${n} richtig`,
+      statChrono: (n) => `${n} richtig`,
+      metaLocked: 'Gesperrt, du kannst es überspringen',
+      metaNotes: (n) => `${n} Noten`, metaSeconds: (n) => `${n} Sekunden`, metaRecord: (n) => `Rekord: ${n} Noten`,
+      sectionDone: (d, t) => `${d} / ${t} geschafft`,
+      starsAria: (n) => `${n} von 3 Sternen`,
+      lockedAria: ' (gesperrt, kann übersprungen werden)',
+      answersAria: 'Wähle den Notennamen',
+      staffAria: (clef) => `${clef}: Welche Note ist das?`,
+      micListening: 'Ich höre zu: Sag den Notennamen', micStarting: 'Mikrofon wird gestartet…', micOff: 'Mikrofon aus',
+      micRetry: 'Mikrofon neu starten',
+      micNoResponse: 'Das Mikrofon antwortet nicht. Prüfe die Mikrofon-Erlaubnis oder antworte mit den Tasten.',
+      micErrors: {
+        'not-allowed': 'Mikrofon blockiert. Erlaube das Mikrofon für diese Seite und tippe dann hier.',
+        'service-not-allowed': 'Die Spracherkennung ist im Browser blockiert. Antworte mit den Tasten.',
+        'audio-capture': 'Kein Mikrofon gefunden. Antworte mit den Tasten.',
+        'network': 'Die Spracherkennung braucht Internet. Tippe hier, um es noch einmal zu versuchen.',
+        'language-not-supported': 'Deutsch ist für die Spracheingabe in diesem Browser nicht verfügbar.'
+      },
+      heard: (t) => `Gehört: „${t}“`,
+      heardSentence: ': Sag nur den Notennamen',
+      heardUnknown: ': Das ist kein Notenname',
+      yes: (n) => `Ja, das ist ${n}.`,
+      no: (n) => `Nein, das ist <strong>${n}</strong>.`,
+      mirror: (n) => `Spiegel: Auf der anderen Seite des mittleren C, im gleichen Abstand, liegt ${n}.`,
+      resultPerfect: 'Fehlerfrei, little musician!',
+      resultPassed: 'Level geschafft, little musician!',
+      resultFailed: (p, t) => `Du brauchst ${p} richtige Antworten von ${t}. Lies den Tipp noch einmal und versuch es wieder.`,
+      validated: (list, n) => `${n > 1 ? 'Level' : 'Level'} geschafft: ${list}.`,
+      jumpFailed: 'Die vorherigen Level warten noch auf dich, oder versuch das Überspringen noch einmal.',
+      unlocked: (list) => `Neues Level freigeschaltet: ${list}.`,
+      hintsUsed: (n) => `Benutzte Tipps: ${n}.`,
+      chronoScore: (n, s) => `${n} ${n === 1 ? 'Note' : 'Noten'} in ${s} Sekunden`,
+      newRecord: 'Neuer Rekord, little musician!', currentRecord: (n) => `Aktueller Rekord: ${n} Noten.`,
+      missedTitle: 'Noten zum Wiederholen',
+      missedItem: (name, clefIn, pos, count) => `<strong>${name}</strong> ${clefIn}: ${pos}${count > 1 ? ` (${count}-mal)` : ''}`,
+      retry: 'Nochmal', nextLevel: 'Nächstes Level', allLevels: 'Alle Level',
+      jumpEyebrow: 'Überspringen',
+      jumpText: (p, t, missing) => `Fühlst du dich sicher? Spiel dieses Level sofort. Wenn du es schaffst (${p} von ${t}), ${missing.length > 1 ? `zählen die Level ${de.list(missing)} als geschafft` : `zählt Level ${missing[0]} als geschafft`}.`,
+      jumpChrono: 'Du kannst die Zeit-Challenge sofort spielen. Sie zählt nicht für die vorherigen Level.',
+      cancel: 'Abbrechen', tryIt: 'Los',
+      prev: 'Zurück', next: 'Weiter', practice: (n) => `Üben: Level ${n}`, nextLesson: 'Nächste Lektion', finish: 'Fertig',
+      lessonEyebrow: (id, i, n) => `Lektion ${id}, Schritt ${i} von ${n}`,
+      lessonRead: 'Gelesen ✓', lessonSteps: (n) => `${n} Schritte`,
+      lessonAria: (id, title, done) => `Lektion ${id}: ${title}${done ? ' (gelesen)' : ''}`,
+      levelAria: (id, title) => `Level ${id}: ${title}`,
+      installBtn: 'doremi installieren', installTitle: 'doremi installieren',
+      installIosIntro: 'Auf iPhone und iPad installierst du doremi über Safari:',
+      installIosSteps: ['Tippe auf „Teilen“', 'Wähle „Zum Home-Bildschirm“.', 'Tippe auf „Hinzufügen“.'],
+      installIosVoice: 'Achtung: Auf iPhone und iPad funktioniert die Antwort per Stimme in der installierten App vielleicht nicht. Um laut zu spielen, öffne doremi in Safari.',
+      ok: 'Verstanden', close: 'Schließen',
+      voiceNoticeIosApp: 'In der installierten App auf iPhone oder iPad gibt es keine Spracheingabe. Um laut zu spielen, öffne doremi in Safari. Hier antwortest du mit den Tasten.',
+      feedbackLink: 'Feedback geben', feedbackTitle: 'Sag uns deine Meinung',
+      feedbackText: 'Eine Idee, ein Fehler, eine Note, die nicht erkannt wurde? Dein Feedback hilft, doremi besser zu machen.',
+      feedbackSafety: 'Frag einen Erwachsenen um Hilfe. Schreib nicht deinen Namen, deine Adresse oder deine Telefonnummer.',
+      feedbackOutside: 'Das Formular und die E-Mail gehören nicht zu doremi: Was du dort schreibst, verwaltet dieser Dienst.',
+      feedbackForm: 'Formular öffnen', feedbackEmail: 'E-Mail schreiben',
+      feedbackSubject: 'doremi: Feedback',
+      feedbackBody: (v) => `Was gut funktioniert:\n\n\nWas nicht funktioniert:\n\n\nEine Idee:\n\n\n(doremi ${v}, auf Deutsch)`
+    },
+    privacy: {
+      eyebrow: 'Willkommen bei doremi',
+      title: 'Hallo, little musician!',
+      intro: 'doremi hilft dir, Noten lesen zu lernen. Hier wird nichts aufgenommen und nichts gesammelt:',
+      points: [
+        'Kein Konto, kein Name, keine Werbung.',
+        'Deine Sterne bleiben nur auf diesem Gerät.',
+        'Das Mikrofon hört nur während der Übungen zu, um deine Antwort zu verstehen. doremi speichert keinen Ton.'
+      ],
+      parentsTitle: 'Für Eltern und Lehrkräfte',
+      parents: [
+        'doremi hat keinen Server, kein Konto, keine Cookies und keine Statistik-Tools. Der Fortschritt wird im Browser gespeichert (lokaler Speicher) und lässt sich mit „Fortschritt zurücksetzen“ löschen.',
+        'Die Spracherkennung kommt vom Browser, nicht von doremi. In Chrome wird der Ton an den Online-Dienst von Google geschickt und in Text umgewandelt; in Safari kann er über den Dienst von Apple laufen. Wer das vermeiden möchte, schaltet die Stimme aus (Mikrofon-Symbol): Dann wird mit den Tasten geantwortet.',
+        'Die Seite liegt auf GitHub Pages: Wie bei jeder Website erhält der Anbieter die IP-Adresse der Besucher.',
+        'Installiert speichert die App nur ihre eigenen Dateien auf dem Gerät, damit sie ohne Internet funktioniert (die Stimme in Chrome braucht weiterhin Internet).'
+      ],
+      parentsFeedback: 'Der Button „Feedback geben“ öffnet ein Formular oder eine E-Mail außerhalb von doremi: Was dort geschrieben wird, verwaltet dieser Dienst. Bitte begleiten Sie das Kind und lassen Sie persönliche Daten weg.',
+      langLabel: 'Wähle deine Sprache',
+      ok: 'Los geht’s!'
+    },
+    fig: {
+      midC: 'mittleres C', line: 'Linie', space: 'Zwischenraum', leftHand: 'Linke Hand', rightHand: 'Rechte Hand',
+      capG: 'Aus G wurde der Violinschlüssel', capF: 'Aus F wurde der Bassschlüssel',
+      capLowG: 'Violinschlüssel: 4 Hilfslinien', capLowF: 'Bassschlüssel: im System'
+    },
+    lessons: {
+      1: {
+        title: 'Wozu ist ein Schlüssel da?',
+        slides: [
+          { title: 'Notenlinien ohne Schlüssel', body: '<p>Ein Notensystem hat <strong>5 Linien</strong> und <strong>4 Zwischenräume</strong>. Die Noten stehen auf den Linien oder in den Zwischenräumen.</p><p>Aber ohne Schlüssel weiß niemand, welche Note wo ist. Diese Note könnte jede Note sein.</p>' },
+          { title: 'Der Schlüssel gibt eine Orientierung', body: '<p>Der Schlüssel steht am Anfang der Notenlinien. Er gibt <strong>einer einzigen Linie</strong> ihren Namen.</p><p>Dann zählst du: Linie, Zwischenraum, Linie… jede Stelle ist die nächste Note. C, D, E, F, G, A, H, dann wieder C.</p>' },
+          { title: 'Ein Buchstabe wird zum Bild', body: '<p>Im Mittelalter (11. Jahrhundert) schrieb man einen <strong>Buchstaben</strong> an den Anfang einer Linie, um zu zeigen, welche Note dort liegt. Mit der Zeit wurden die Buchstaben zu Bildern: Aus dem <strong>G</strong> wurde der Violinschlüssel (G-Schlüssel), aus dem <strong>F</strong> der Bassschlüssel (F-Schlüssel).</p><p>Im Deutschen heißen die Noten bis heute wie Buchstaben: C D E F G A H. (Statt B sagt man H.)</p>' }
+        ]
+      },
+      2: {
+        title: 'Der Violinschlüssel',
+        slides: [
+          { title: 'Die G-Linie', body: '<p>Der Violinschlüssel kringelt sich um die <strong>2. Linie</strong> (Linien zählt man immer <strong>von unten nach oben</strong>).</p><p>Eine Note auf dieser Linie ist ein <strong>G</strong>. Das ist deine erste Orientierung.</p>' },
+          { title: 'Die Linien: E, G, H, D, F', body: '<p>Von unten nach oben heißen die 5 Linien: <strong>E, G, H, D, F</strong>.</p><p>Von einer Linie zur nächsten überspringst du eine Note: E (F) G (A) H…</p>' },
+          { title: 'Die Zwischenräume: F, A, C, E', body: '<p>Von unten nach oben heißen die 4 Zwischenräume: <strong>F, A, C, E</strong>.</p><p>Das C im 3. Zwischenraum ist eine gute Orientierung: Merk es dir.</p>' },
+          { title: 'Für hohe Töne', body: '<p>Der Violinschlüssel ist für <strong>mittlere und hohe</strong> Töne: die rechte Hand am Klavier, Frauen- und Kinderstimmen, Geige, Flöte.</p><p>Direkt unter den Notenlinien: D. Direkt darüber: G.</p>' }
+        ]
+      },
+      3: {
+        title: 'Der Bassschlüssel: warum?',
+        slides: [
+          { title: 'Das Problem mit tiefen Tönen', body: '<p>Das ist <strong>zweimal dasselbe C</strong>. Im Violinschlüssel rutscht ein tiefer Ton weit nach unten: Man braucht viele <strong>Hilfslinien</strong>, und das ist schwer zu lesen.</p><p>Der Bassschlüssel legt das Notensystem tiefer. Die tiefen Töne passen in die 5 Linien.</p>' },
+          { title: 'Ein älterer Schlüssel', body: '<p>Der Bassschlüssel kam nicht nach dem Violinschlüssel: Er ist <strong>älter</strong>. Im Mittelalter benutzte man vor allem den C-Schlüssel und wechselte zum F-Schlüssel, wenn die Melodie zu tief wurde. Der Violinschlüssel kam später.</p><p>Heute schreibt man im Bassschlüssel für die <strong>linke Hand am Klavier</strong>, tiefe Männerstimmen, Cello, Fagott und Kontrabass.</p>' },
+          { title: 'Die F-Linie', body: '<p>Die zwei Punkte des Bassschlüssels liegen um die <strong>4. Linie</strong> (von unten gezählt).</p><p>Eine Note auf dieser Linie ist ein <strong>F</strong>. Das ist die Orientierung im Bassschlüssel.</p>' },
+          { title: 'Die Linien: G, H, D, F, A', body: '<p>Von unten nach oben heißen die 5 Linien: <strong>G, H, D, F, A</strong>.</p>' },
+          { title: 'Die Zwischenräume: A, C, E, G', body: '<p>Von unten nach oben heißen die 4 Zwischenräume: <strong>A, C, E, G</strong>.</p><p>Das C im 2. Zwischenraum ist eine gute Orientierung.</p>' }
+        ]
+      },
+      4: {
+        title: 'Der Spiegel und deine zwei Hände',
+        slides: [
+          { title: 'Zwei Systeme, ein C in der Mitte', body: '<p>Am Klavier liest du zwei Notensysteme gleichzeitig: oben den Violinschlüssel, unten den Bassschlüssel.</p><p>Dazwischen liegt eine kleine Linie: das <strong>mittlere C</strong>. Es gehört zu beiden Systemen. (Man schreibt es auch c′, „eingestrichenes c“.)</p>' },
+          { title: 'Die zwei Orientierungen sind symmetrisch', body: '<p>Geh vom mittleren C aus 5 Noten nach oben: C, D, E, F, <strong>G</strong>. Du landest auf der Linie des Violinschlüssels.</p><p>Geh vom mittleren C aus 5 Noten nach unten: C, H, A, G, <strong>F</strong>. Du landest auf der Linie des Bassschlüssels.</p><p>Die beiden Schlüssel sind <strong>Spiegelbilder</strong>, auf beiden Seiten des C.</p>' },
+          { title: 'Rechte Hand, linke Hand', body: '<p>Leg deine <strong>beiden Daumen</strong> auf das mittlere C.</p><p><strong>Rechte Hand</strong> (Violinschlüssel): Deine Finger gehen nach oben C, D, E, F, G. Der kleine Finger landet auf dem <strong>G</strong>.</p><p><strong>Linke Hand</strong> (Bassschlüssel): Deine Finger gehen nach unten C, H, A, G, F. Der kleine Finger landet auf dem <strong>F</strong>.</p><p>Deine Hände sind Spiegelbilder, genau wie die zwei Schlüssel.</p>' },
+          { title: 'Spiegel-Paare', body: '<p>Im gleichen Abstand vom mittleren C, oben und unten: <strong>D und H</strong>, <strong>E und A</strong>, <strong>F und G</strong>.</p><table class="mirror-table"><thead><tr><th></th><th>Violinschlüssel<br><small>von unten nach oben</small></th><th>Bassschlüssel<br><small>von oben nach unten</small></th></tr></thead><tbody><tr><th>Linien</th><td>E G H D F</td><td>A F D H G</td></tr><tr><th>Zwischenräume</th><td>F A C E</td><td>G E C A</td></tr></tbody></table>' }
+        ]
+      },
+      5: {
+        title: 'Orientierung: Finde das C',
+        slides: [
+          { title: 'Von einer Orientierung ausgehen', body: '<p>Du musst nicht jede Note auswendig lernen. Merk dir ein paar <strong>sichere Orientierungspunkte</strong> und zähle von dort aus.</p><p>Der beste Orientierungspunkt: <strong>das C</strong>. Hier sind die 5 Cs, von tief nach hoch.</p>' },
+          { title: 'Die 5 Cs', body: '<ol class="slide-list"><li><strong>Tiefes C</strong>: 2 Hilfslinien unter dem Bassschlüssel.</li><li><strong>C im Bassschlüssel</strong>: 2. Zwischenraum.</li><li><strong>Mittleres C</strong>: 1 Hilfslinie, zwischen den beiden Systemen.</li><li><strong>C im Violinschlüssel</strong>: 3. Zwischenraum.</li><li><strong>Hohes C</strong>: 2 Hilfslinien über dem Violinschlüssel.</li></ol>' },
+          { title: 'Die Oktav-Regel', body: '<p>Von einem C zum nächsten (eine <strong>Oktave</strong>) wechselst du immer von einer Linie zu einem Zwischenraum oder umgekehrt.</p><p>Das gilt für alle Noten: Wenn ein C auf einer Linie steht, liegt das C darüber in einem Zwischenraum.</p>' },
+          { title: 'Vom C aus zählen', body: '<p>Such das nächste C und zähle dann Note für Note. Nach oben: C, D, E… Nach unten: C, H, A…</p><p>Hier: C, H, <strong>A</strong>. Jede Note ist <strong>höchstens 3 Schritte</strong> von einem C entfernt. Die Schlüssel-Linien (G, F) sind zusätzliche Orientierungspunkte.</p>' },
+          { title: 'Von Linie zu Linie springen', body: '<p>Schneller geht es so: Von einer Linie zur nächsten Linie überspringst du eine Note.</p><p>Vom mittleren C aus: <strong>C, E, G, H, D, F</strong>. Genauso von Zwischenraum zu Zwischenraum.</p>' }
+        ]
+      }
+    }
+  };
+
+  return { fr, en, de };
+})();

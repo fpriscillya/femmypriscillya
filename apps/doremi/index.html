@@ -3,37 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>doremi · lire les notes à voix haute</title>
-  <meta name="description" content="doremi : jeu pour apprendre à lire les notes à voix haute en clé de sol et en clé de fa, avec les noms français Do, Ré, Mi, Fa, Sol, La, Si.">
+  <title>doremi, lire les notes à voix haute</title>
+  <meta name="description" content="doremi : apprendre à lire les notes à voix haute, en clé de sol et en clé de fa. En français, en anglais et en allemand. Sans compte, sans publicité, sans collecte de données.">
   <meta name="theme-color" content="#18100d">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="doremi">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="style.css">
+  <script src="i18n.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
   <main class="app">
     <header class="app-header">
       <div class="brand-row">
-        <button id="btn-home" class="icon-btn" type="button" aria-label="Retour aux niveaux" title="Retour aux niveaux" hidden>
+        <button id="btn-home" class="icon-btn" type="button" data-i18n-label="back" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </button>
-        <a class="brand" href="./" aria-label="doremi, accueil">
+        <a class="brand" href="./" aria-label="doremi">
           <img class="brand-logo" src="icon.svg" alt="" width="40" height="40">
           <span class="brand-name"><span class="c-do">do</span><span class="c-re">re</span><span class="c-mi">mi</span></span>
         </a>
       </div>
       <div class="header-controls">
-        <button id="btn-voice" class="icon-btn toggle" type="button" aria-pressed="true" aria-label="Répondre à la voix" title="Répondre à la voix">
+        <div class="lang-wrap">
+          <button id="btn-lang" class="icon-btn flag-btn" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-label="lang"></button>
+          <div id="lang-menu" class="lang-menu" role="menu" hidden></div>
+        </div>
+        <button id="btn-voice" class="icon-btn toggle" type="button" aria-pressed="true">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <rect x="9" y="3" width="6" height="11" rx="3"/>
             <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
             <path class="slash" d="M4 4l16 16"/>
           </svg>
         </button>
-        <button id="btn-sound" class="icon-btn toggle" type="button" aria-pressed="true" aria-label="Son des notes" title="Son des notes">
+        <button id="btn-sound" class="icon-btn toggle" type="button" aria-pressed="true">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 9.5v5h3.5l5 4v-13l-5 4z"/>
             <path class="waves" d="M16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>
@@ -47,14 +55,19 @@
     <section id="screen-home" class="screen">
       <div class="hero card">
         <div>
-          <h1 class="hero-title">Lis les notes à voix haute</h1>
-          <p class="hero-text">Une note apparaît sur la portée : dis son nom (do, ré, mi, fa, sol, la, si). Commence par les leçons, ou va directement aux exercices.</p>
+          <h1 class="hero-title" data-i18n="heroTitle"></h1>
+          <p class="hero-text" data-i18n="heroText"></p>
+          <p class="hero-tagline" data-i18n="tagline"></p>
+          <button id="btn-install" class="chunky-btn primary small install-btn" type="button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>
+            <span data-i18n="installBtn"></span>
+          </button>
         </div>
       </div>
 
-      <div class="tabs" role="tablist" aria-label="Contenu">
-        <button id="tab-lessons" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-lessons">Leçons</button>
-        <button id="tab-exercises" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-exercises">Exercices</button>
+      <div class="tabs" role="tablist" data-i18n-label="tabsAria">
+        <button id="tab-lessons" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-lessons" data-i18n="tabLessons"></button>
+        <button id="tab-exercises" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-exercises" data-i18n="tabExercises"></button>
       </div>
 
       <div id="panel-lessons" class="tab-panel" role="tabpanel" aria-labelledby="tab-lessons" hidden>
@@ -63,11 +76,15 @@
 
       <div id="panel-exercises" class="tab-panel" role="tabpanel" aria-labelledby="tab-exercises">
         <p id="voice-notice" class="voice-notice"></p>
-        <p class="skip-notice">Déjà à l’aise ? Commence directement par la clé de fa, ou touche un niveau verrouillé pour le passer.</p>
+        <p class="skip-notice" data-i18n="skipNotice"></p>
         <div id="level-grid" class="level-sections"></div>
       </div>
 
-      <button id="btn-reset" class="text-btn" type="button">Réinitialiser la progression</button>
+      <div class="home-footer">
+        <button id="btn-feedback" class="text-btn" type="button" data-i18n="feedbackLink" hidden></button>
+        <button id="btn-privacy" class="text-btn" type="button" data-i18n="privacyLink"></button>
+        <button id="btn-reset" class="text-btn" type="button"></button>
+      </div>
     </section>
 
     <!-- Leçon -->
@@ -81,8 +98,8 @@
         <div id="slide-body" class="slide-body"></div>
       </article>
       <div class="lesson-nav">
-        <button id="btn-prev-slide" class="chunky-btn secondary" type="button">Précédent</button>
-        <button id="btn-next-slide" class="chunky-btn primary" type="button">Suivant</button>
+        <button id="btn-prev-slide" class="chunky-btn secondary" type="button"></button>
+        <button id="btn-next-slide" class="chunky-btn primary" type="button"></button>
       </div>
     </section>
 
@@ -105,26 +122,26 @@
       <p id="game-tip" class="game-tip"></p>
 
       <div class="staff-wrap card">
-        <svg id="staff" class="staff" role="img" aria-label="Portée avec une note à lire"></svg>
+        <svg id="staff" class="staff" role="img"></svg>
       </div>
 
       <div id="voice-bar" class="voice-bar">
-        <button id="mic-status" class="mic-status" type="button" data-state="off" title="Relancer le micro">
-          <span class="mic-dot" aria-hidden="true"></span><span id="mic-status-text">Micro coupé</span>
+        <button id="mic-status" class="mic-status" type="button" data-state="off" data-i18n-title="micRetry">
+          <span class="mic-dot" aria-hidden="true"></span><span id="mic-status-text"></span>
         </button>
         <span id="heard" class="heard"></span>
       </div>
 
       <p id="feedback" class="feedback" aria-live="polite">&nbsp;</p>
 
-      <div id="answers" class="answers" role="group" aria-label="Choisis le nom de la note"></div>
+      <div id="answers" class="answers" role="group"></div>
 
       <div class="game-actions">
         <button id="btn-hint" class="chunky-btn secondary small" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>
-          Indice
+          <span data-i18n="hint"></span>
         </button>
-        <span id="kbd-hint" class="kbd-hint">Clavier : touches 1 à 7, I pour l’indice</span>
+        <span id="kbd-hint" class="kbd-hint"></span>
       </div>
     </section>
 
@@ -138,23 +155,71 @@
         <p id="result-message" class="result-message"></p>
         <div id="result-missed" class="result-missed"></div>
         <div class="result-actions">
-          <button id="btn-next" class="chunky-btn primary" type="button">Niveau suivant</button>
-          <button id="btn-retry" class="chunky-btn secondary" type="button">Rejouer</button>
-          <button id="btn-menu" class="chunky-btn secondary" type="button">Tous les niveaux</button>
+          <button id="btn-next" class="chunky-btn primary" type="button" data-i18n="nextLevel"></button>
+          <button id="btn-retry" class="chunky-btn secondary" type="button" data-i18n="retry"></button>
+          <button id="btn-menu" class="chunky-btn secondary" type="button" data-i18n="allLevels"></button>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- Passer directement un niveau -->
   <dialog id="jump-dialog" class="jump-dialog">
     <form method="dialog" class="jump-inner">
-      <p class="eyebrow">Passer directement</p>
+      <p class="eyebrow" data-i18n="jumpEyebrow"></p>
       <h3 id="jump-title" class="jump-title"></h3>
       <p id="jump-text" class="jump-text"></p>
       <div class="jump-actions">
-        <button id="jump-cancel" class="chunky-btn secondary" value="cancel">Annuler</button>
-        <button id="jump-go" class="chunky-btn primary" value="go">Essayer</button>
+        <button id="jump-cancel" class="chunky-btn secondary" value="cancel" data-i18n="cancel"></button>
+        <button id="jump-go" class="chunky-btn primary" value="go" data-i18n="tryIt"></button>
       </div>
+    </form>
+  </dialog>
+
+  <!-- Installer sur iPhone / iPad (pas de bouton d'installation automatique dans Safari) -->
+  <dialog id="install-dialog" class="jump-dialog">
+    <form method="dialog" class="jump-inner">
+      <h3 class="jump-title" data-i18n="installTitle"></h3>
+      <p class="jump-text" data-i18n="installIosIntro"></p>
+      <ol id="install-steps" class="install-steps"></ol>
+      <p class="install-voice" data-i18n="installIosVoice"></p>
+      <div class="jump-actions">
+        <button class="chunky-btn primary" value="ok" data-i18n="ok"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Donner son avis -->
+  <dialog id="feedback-dialog" class="jump-dialog">
+    <form method="dialog" class="jump-inner">
+      <h3 class="jump-title" data-i18n="feedbackTitle"></h3>
+      <p class="jump-text" data-i18n="feedbackText"></p>
+      <p class="feedback-safety" data-i18n="feedbackSafety"></p>
+      <div class="feedback-actions">
+        <a id="feedback-form" class="chunky-btn primary" target="_blank" rel="noopener noreferrer" data-i18n="feedbackForm" hidden></a>
+        <a id="feedback-email" class="chunky-btn primary" data-i18n="feedbackEmail" hidden></a>
+        <button class="chunky-btn secondary" value="close" data-i18n="close"></button>
+      </div>
+      <p class="feedback-outside" data-i18n="feedbackOutside"></p>
+    </form>
+  </dialog>
+
+  <!-- Confidentialité (affichée à la première visite) -->
+  <dialog id="privacy-dialog" class="privacy-dialog" aria-labelledby="privacy-title">
+    <form method="dialog" class="privacy-inner">
+      <div class="privacy-top">
+        <img class="privacy-logo" src="icon.svg" alt="" width="56" height="56">
+        <div id="privacy-langs" class="privacy-langs" role="group"></div>
+      </div>
+      <p id="privacy-eyebrow" class="eyebrow"></p>
+      <h3 id="privacy-title" class="privacy-title"></h3>
+      <p id="privacy-intro" class="privacy-intro"></p>
+      <ul id="privacy-points" class="privacy-points"></ul>
+      <details class="privacy-parents">
+        <summary id="privacy-parents-title"></summary>
+        <div id="privacy-parents"></div>
+      </details>
+      <button id="privacy-ok" class="chunky-btn primary privacy-ok" value="ok" autofocus></button>
     </form>
   </dialog>
 </body>

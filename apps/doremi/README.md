@@ -1,11 +1,73 @@
-# doremi · lire les notes à voix haute
+# doremi : lire les notes à voix haute
 
-Clé de sol et clé de fa, avec les noms français.
+Clé de sol et clé de fa. En français, en anglais et en allemand (drapeau en haut à droite).
 
 Jeu web pour apprendre à lire les notes avec les noms français (Do, Ré, Mi, Fa, Sol, La, Si).
 Une note s'affiche sur la portée : on dit son nom à voix haute, le micro la reconnaît.
 Les boutons restent disponibles si la voix ne fonctionne pas.
 HTML, CSS et JavaScript séparés, sans dépendance ni étape de build.
+
+## Application installable (PWA)
+
+- `manifest.webmanifest` : nom, couleurs, icônes, captures d'écran.
+- `sw.js` : garde les fichiers de l'app sur l'appareil pour qu'elle marche sans Internet
+  (la voix dans Chrome a toujours besoin d'Internet ; les boutons marchent hors ligne).
+- Bouton « Installer doremi » sur l'accueil : il n'apparaît que si l'installation est possible.
+  Chrome, Edge et Android : fenêtre d'installation du navigateur. iPhone et iPad : explications
+  (Partager, puis « Sur l'écran d'accueil »). Firefox ordinateur ne permet pas l'installation.
+- Attention iPhone/iPad : dans l'app installée, la reconnaissance vocale de Safari peut ne pas
+  fonctionner. L'app le signale et propose les boutons.
+- Fonctionne seulement en HTTPS (GitHub Pages convient) ou sur `localhost`.
+- Mises à jour : l'app s'ouvre depuis le cache puis se met à jour en arrière-plan ; une nouvelle version
+  apparaît au 2e lancement. Pour une grosse mise à jour, changer `VERSION` dans `sw.js` (ex. `doremi-v2`).
+
+### Images à fournir (à remplacer dans `icons/` et `screenshots/`, mêmes noms et tailles)
+
+| Fichier | Taille | Règle |
+|---|---|---|
+| `icons/icon-192.png`, `icons/icon-512.png` | 192×192, 512×512 | logo, fond transparent autorisé |
+| `icons/icon-maskable-192.png`, `icons/icon-maskable-512.png` | 192×192, 512×512 | fond plein jusqu'aux bords ; logo dans le cercle central de 80 % (Android découpe l'icône en cercle, carré arrondi…) |
+| `icons/apple-touch-icon.png` | 180×180 | fond plein, sans transparence, sans coins arrondis (iOS les arrondit) |
+| `screenshots/wide-home.png` | 1280×800 | capture ordinateur (fenêtre d'installation enrichie) |
+| `screenshots/narrow-game.png`, `screenshots/narrow-lesson.png` | 780×1688 | captures téléphone |
+
+Le plus simple : une image source carrée de 1024×1024, logo centré dans le cercle de 80 %, fond plein ;
+toutes les icônes s'en déduisent. Les icônes et captures actuelles sont provisoires (générées à partir de `icon.svg`).
+
+## Avis des utilisateurs
+
+- En haut de `script.js` : `FEEDBACK_FORM_URL` (lien d'un formulaire en ligne) et/ou `FEEDBACK_EMAIL`.
+- Tant que les deux sont vides, le bouton « Donner mon avis » est caché.
+- L'e-mail est prérempli (ce qui marche, ce qui ne marche pas, une idée, version et langue) ; rien sur l'enfant.
+- Le formulaire et l'e-mail sont des services extérieurs : la fenêtre de confidentialité l'indique
+  automatiquement quand l'un des deux est renseigné. Conseil : un formulaire sans connexion, qui ne
+  demande ni nom ni e-mail.
+
+## Langues
+
+- Français (do ré mi), anglais (C D E F G A B), allemand (C D E F G A **H** : en allemand, le si s'appelle H).
+- Langue choisie au premier lancement d'après le navigateur (fr, de, sinon anglais), modifiable avec le drapeau.
+- Tous les textes sont dans `i18n.js` : interface, niveaux, leçons, mots reconnus à la voix.
+- Voix : la reconnaissance passe dans la langue choisie (fr-FR, en-US, de-DE). En anglais et en allemand,
+  les noms de notes sont des lettres isolées : la reconnaissance vocale les comprend moins bien que
+  « do, ré, mi ». Les homophones fréquents sont acceptés (« see », « bee », « Zeh », « ha »…).
+
+## Confidentialité
+
+- Une fenêtre s'affiche au premier lancement (puis via « Confidentialité » en bas de l'accueil).
+- Ce que doremi fait réellement : pas de serveur, pas de compte, pas de cookie, pas de statistiques ;
+  la progression est dans le `localStorage` du navigateur.
+- Ce que la fenêtre signale aussi aux parents : la reconnaissance vocale du navigateur (Chrome envoie
+  le son à Google, Safari peut passer par Apple) et l'hébergeur (GitHub Pages reçoit l'adresse IP).
+- Cette fenêtre est une information, pas une politique de confidentialité juridique.
+
+## Police (à installer une fois)
+
+La police Nunito n'est plus chargée depuis Google Fonts (sinon chaque visite contacterait Google).
+1. Télécharger Nunito sur fonts.google.com (licence libre OFL).
+2. Dans le fichier zip, prendre `Nunito-VariableFont_wght.ttf`.
+3. Le placer dans un dossier `fonts/` à côté de `index.html`.
+Sans ce fichier, le site utilise une police système arrondie.
 
 ## Leçons
 
@@ -18,7 +80,7 @@ Onglet « Leçons » : 5 leçons courtes, illustrées (portées et clavier dessi
 5. Les repères : trouver le Do (les 5 Do, règle de l'octave, compter depuis le Do, sauts de ligne en ligne)
 
 La dernière étape de chaque leçon mène au niveau d'exercice correspondant.
-Contenu modifiable dans le tableau `LESSONS` de `script.js`.
+Textes dans `i18n.js` (`lessons`) ; figures dans le tableau `LESSONS` de `script.js`.
 
 Sources pour la partie historique : Larousse, article « clef » (encyclopédie de la musique) ;
 correspondance des octaves (Do3 = C4) : article « Clef (musique) ».
@@ -43,7 +105,7 @@ La progression est enregistrée dans le navigateur (localStorage).
 
 ## Reconnaissance vocale
 
-- Utilise l'API Web Speech du navigateur (`SpeechRecognition`), en français (`fr-FR`).
+- Utilise l'API Web Speech du navigateur (`SpeechRecognition`), dans la langue choisie.
 - Navigateurs : Chrome (ordinateur et Android) et Safari (macOS, iOS).
   Firefox ne la propose pas : le jeu passe alors en mode boutons.
 - Safari : Siri doit être activé ; ne fonctionne pas depuis une page ajoutée à l'écran d'accueil.
@@ -67,14 +129,18 @@ Test local : `python3 -m http.server` dans le dossier, puis ouvrir `http://local
 
 - `index.html` : structure des écrans
 - `style.css` : mise en forme ; palette et rayons d'arrondi dans les variables `:root` en tête de fichier
-- `icon.svg` : logo et favicon
+- `i18n.js` : tous les textes, en français, anglais et allemand
 - `script.js` : logique du jeu, reconnaissance vocale, dessin de la portée en SVG, son (Web Audio)
+- `icon.svg` : logo et favicon
+- `manifest.webmanifest`, `sw.js` : application installable et hors ligne
+- `icons/`, `screenshots/` : images de l'application installée
+- `fonts/Nunito-VariableFont_wght.ttf` : à ajouter (voir « Police »)
 
 ## Design
 
 - Palette : `#18100d` (fond), `#f6efd5` / `#fcf4e9` (cartes), `#a5937d` (taupe),
   `#ea7d54` (orange), `#f6be67` (jaune, bonne réponse), `#e55066` (rose, erreur).
-- Police : Nunito (Google Fonts), avec repli sur les polices système si elle ne charge pas.
+- Police : Nunito, hébergée avec le site (voir « Police »), avec repli sur les polices système.
 
 ## Mise en ligne avec GitHub Pages
 

@@ -1,4 +1,14 @@
-/* doremi · lire les notes à voix haute */
+/* doremi : lire les notes à voix haute */
+
+/* Police Nunito hébergée avec le site (aucune requête vers Google).
+   Fichier à placer dans fonts/ : voir README. Sans le fichier, une police système prend le relais. */
+@font-face {
+  font-family: "Nunito";
+  src: url("fonts/Nunito-VariableFont_wght.ttf") format("truetype");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   /* Palette */
@@ -120,6 +130,41 @@ svg { display: block; }
 .icon-btn.toggle[aria-pressed="false"] .slash { display: inline; }
 .icon-btn.toggle[aria-pressed="false"] .waves { display: none; }
 
+/* Drapeaux et menu des langues */
+.flag { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
+.flag svg { width: 100%; height: 100%; stroke: none; }  /* pas de contour hérité des icônes */
+.flag-btn { padding: 0; overflow: hidden; background: var(--ink-2); }
+.flag-btn .flag { width: 30px; height: 30px; }
+.lang-wrap { position: relative; }
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 10;
+  display: grid;
+  gap: 4px;
+  min-width: 170px;
+  padding: 6px;
+  background: var(--cream);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.lang-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: none;
+  border: none;
+  border-radius: 10px;
+  color: var(--ink);
+  font-weight: 800;
+  text-align: left;
+}
+.lang-item .flag { flex: none; width: 26px; height: 26px; }
+.lang-item:hover, .lang-item:focus-visible { background: var(--cream-edge); }
+.lang-item[aria-checked="true"] { background: var(--orange); }
+
 /* Boutons « 3D » façon Duolingo */
 .chunky-btn {
   display: inline-flex;
@@ -144,9 +189,10 @@ svg { display: block; }
 .game-actions .chunky-btn.secondary { background: var(--ink-2); color: var(--cream); }
 .chunky-btn.small { padding: 8px 14px; font-size: 0.82rem; }
 
+.home-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 22px; margin-top: 30px; }
 .text-btn {
   display: block;
-  margin: 30px auto 0;
+  margin: 0;
   background: none;
   border: none;
   color: var(--muted-on-ink);
@@ -168,6 +214,7 @@ svg { display: block; }
 .hero-logo { flex: none; width: 72px; height: 72px; }
 .hero-title { margin: 0 0 4px; font-size: 1.5rem; font-weight: 900; line-height: 1.15; }
 .hero-text { margin: 0; color: var(--muted-on-cream); font-weight: 600; }
+.hero-tagline { margin: 8px 0 0; font-size: 0.9rem; font-weight: 800; color: var(--orange-dark); }
 
 .voice-notice {
   margin: 0 0 22px;
@@ -580,6 +627,107 @@ svg { display: block; }
 .jump-text { margin: 0; font-weight: 600; color: var(--muted-on-cream); }
 .jump-actions { display: flex; gap: 10px; margin-top: 20px; }
 .jump-actions .chunky-btn { flex: 1; }
+
+/* Installation */
+.install-btn { margin-top: 14px; }
+.install-steps { margin: 0 0 12px; padding-left: 22px; font-weight: 700; }
+.install-steps li { margin-bottom: 8px; }
+.share-icon {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  vertical-align: -5px;
+  fill: none;
+  stroke: #0a7aff;               /* bleu du bouton Partager d'iOS, pour le reconnaître */
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.install-voice {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--cream-light);
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--muted-on-cream);
+}
+
+/* Avis */
+.feedback-safety {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  background: var(--yellow);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.feedback-actions { display: grid; gap: 10px; margin-top: 18px; }
+.feedback-actions a { text-decoration: none; }
+.feedback-outside { margin: 12px 0 0; font-size: 0.8rem; font-weight: 600; color: var(--muted-on-cream); }
+
+/* Confidentialité */
+.privacy-dialog {
+  width: min(94vw, 480px);
+  max-height: 92vh;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--cream);
+  color: var(--ink);
+}
+.privacy-dialog::backdrop { background: rgba(24, 16, 13, 0.8); }
+.privacy-inner { padding: 22px 22px 20px; }
+.privacy-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.privacy-logo { width: 56px; height: 56px; }
+.privacy-langs { display: flex; gap: 8px; }
+.flag-choice {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  opacity: 0.4;
+  transition: transform 0.12s, opacity 0.15s;
+}
+/* Langue choisie : pleine couleur et un peu plus grande (pas d'anneau) */
+.flag-choice[aria-pressed="true"] { opacity: 1; transform: scale(1.12); }
+.flag-choice:hover { opacity: 1; }
+.flag-choice:active { transform: scale(0.94); }
+.lang-item[aria-checked="true"] .flag { transform: scale(1.08); }
+.privacy-inner .eyebrow { color: var(--muted-on-cream); }
+.privacy-title { margin: 4px 0 6px; font-size: 1.45rem; font-weight: 900; }
+.privacy-intro { margin: 0 0 12px; font-weight: 700; }
+.privacy-points { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+.privacy-points li { display: flex; align-items: flex-start; gap: 10px; font-weight: 700; }
+.privacy-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+.privacy-points li:nth-child(2) .privacy-check { background: var(--yellow); }
+.privacy-points li:nth-child(3) .privacy-check { background: var(--pink); }
+.privacy-check svg { width: 16px; height: 16px; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.privacy-parents {
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  background: var(--cream-light);
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted-on-cream);
+}
+.privacy-parents summary { display: flex; cursor: pointer; font-weight: 900; color: var(--ink); list-style: none; }
+.privacy-parents summary::-webkit-details-marker { display: none; }
+.privacy-parents summary::after { content: "+"; margin-left: auto; padding-left: 10px; }
+.privacy-parents[open] summary::after { content: "–"; }
+.privacy-parents p { margin: 8px 0 0; }
+.privacy-ok { width: 100%; }
 
 /* ---------- Résultat ---------- */
 .result-card { padding: 34px 24px 28px; text-align: center; }
