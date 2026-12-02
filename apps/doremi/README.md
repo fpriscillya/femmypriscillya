@@ -1,6 +1,6 @@
 # doremi : lire les notes à voix haute
 
-Clé de sol et clé de fa. En français, en anglais et en allemand (drapeau en haut à droite).
+Clé de sol et clé de fa. En français, anglais, allemand et indonésien (drapeau en haut à droite).
 
 Jeu web pour apprendre à lire les notes avec les noms français (Do, Ré, Mi, Fa, Sol, La, Si).
 Une note s'affiche sur la portée : on dit son nom à voix haute, le micro la reconnaît.
@@ -45,8 +45,9 @@ toutes les icônes s'en déduisent. Les icônes et captures actuelles sont provi
 
 ## Langues
 
-- Français (do ré mi), anglais (C D E F G A B), allemand (C D E F G A **H** : en allemand, le si s'appelle H).
-- Langue choisie au premier lancement d'après le navigateur (fr, de, sinon anglais), modifiable avec le drapeau.
+- Français (do ré mi), anglais (C D E F G A B), allemand (C D E F G A **H** : en allemand, le si s'appelle H),
+  indonésien (solmisasi do re mi fa sol la si ; lettres possibles en modifiant `notes` dans `i18n.js`).
+- Langue choisie au premier lancement d'après le navigateur (fr, de, id, sinon anglais), modifiable avec le drapeau.
 - Tous les textes sont dans `i18n.js` : interface, niveaux, leçons, mots reconnus à la voix.
 - Voix : la reconnaissance passe dans la langue choisie (fr-FR, en-US, de-DE). En anglais et en allemand,
   les noms de notes sont des lettres isolées : la reconnaissance vocale les comprend moins bien que
@@ -55,6 +56,8 @@ toutes les icônes s'en déduisent. Les icônes et captures actuelles sont provi
 ## Confidentialité
 
 - Une fenêtre s'affiche au premier lancement (puis via « Confidentialité » en bas de l'accueil).
+- Quand son texte change, augmenter `PRIVACY_VERSION` en haut de `script.js` : la fenêtre s'affiche alors
+  de nouveau une fois chez tout le monde (version actuelle : 2).
 - Ce que doremi fait réellement : pas de serveur, pas de compte, pas de cookie, pas de statistiques ;
   la progression est dans le `localStorage` du navigateur.
 - Ce que la fenêtre signale aussi aux parents : la reconnaissance vocale du navigateur (Chrome envoie
@@ -79,7 +82,8 @@ Onglet « Leçons » : 5 leçons courtes, illustrées (portées et clavier dessi
 4. Le miroir et les deux mains (Do central, symétrie Sol/Fa, position des mains au piano, paires miroir)
 5. Les repères : trouver le Do (les 5 Do, règle de l'octave, compter depuis le Do, sauts de ligne en ligne)
 
-La dernière étape de chaque leçon mène au niveau d'exercice correspondant.
+La dernière étape de chaque leçon propose le niveau d'exercice correspondant, l'étape précédente
+et le retour à la liste des leçons. Leçon lue : carte orange ; non lue : carte crème.
 Textes dans `i18n.js` (`lessons`) ; figures dans le tableau `LESSONS` de `script.js`.
 
 Sources pour la partie historique : Larousse, article « clef » (encyclopédie de la musique) ;

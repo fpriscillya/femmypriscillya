@@ -332,6 +332,12 @@ svg { display: block; }
 .lesson-list .level-card { flex-direction: row; text-align: left; padding: 14px 16px; gap: 14px; }
 .lesson-list .level-badge { flex: none; width: 54px; height: 54px; font-size: 1.4rem; }
 .lesson-list .level-text { align-items: flex-start; gap: 2px; }
+/* Leçons : couleurs uniformes. Non lue : carte crème, pastille orange. Lue : carte orange, pastille crème. */
+.lesson-list .level-card { --group-color: var(--orange); }
+.lesson-list .level-card.is-done { background: var(--orange); }
+.lesson-list .level-card.is-done:hover { background: var(--orange); filter: brightness(1.05); }
+.lesson-list .level-card.is-done .level-badge { background: var(--cream); }
+.lesson-list .level-card.is-done .level-meta { color: var(--ink); }
 
 /* Carte astuce */
 .tip-card { margin-top: 26px; padding: 4px 20px; }
@@ -577,8 +583,9 @@ svg { display: block; }
 .slide-list { margin: 0; padding-left: 22px; }
 .slide-list li { margin-bottom: 6px; }
 
-.lesson-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
-.lesson-nav .chunky-btn { flex: 1; }
+.lesson-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+/* Dernière étape : le bouton principal prend toute la largeur, au-dessus */
+.lesson-nav.is-last #btn-next-slide { grid-column: 1 / -1; order: -1; }
 .lesson-nav .chunky-btn.secondary { background: var(--ink-2); color: var(--cream); }
 
 /* Figures */
@@ -698,6 +705,7 @@ svg { display: block; }
 .lang-item[aria-checked="true"] .flag { transform: scale(1.08); }
 .privacy-inner .eyebrow { color: var(--muted-on-cream); }
 .privacy-title { margin: 4px 0 6px; font-size: 1.45rem; font-weight: 900; }
+.privacy-title:focus { outline: none; }   /* focus de départ du dialogue, sans anneau */
 .privacy-intro { margin: 0 0 12px; font-weight: 700; }
 .privacy-points { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
 .privacy-points li { display: flex; align-items: flex-start; gap: 10px; font-weight: 700; }

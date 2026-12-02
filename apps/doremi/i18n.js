@@ -1,4 +1,4 @@
-/* doremi : textes en français, anglais et allemand
+/* doremi : textes en français, anglais, allemand et indonésien
  * Tout le texte affiché est ici : on peut corriger une formulation sans toucher à script.js.
  * Notes : index 0 à 6 = Do Ré Mi Fa Sol La Si (en allemand, le Si s'appelle H).
  */
@@ -119,9 +119,10 @@ window.DOREMI_I18N = (() => {
       cancel: 'Annuler', tryIt: 'Essayer',
       prev: 'Précédent', next: 'Suivant', practice: (n) => `S’entraîner : niveau ${n}`, nextLesson: 'Leçon suivante', finish: 'Terminer',
       lessonEyebrow: (id, i, n) => `Leçon ${id}, étape ${i} sur ${n}`,
-      lessonRead: 'Lue ✓', lessonSteps: (n) => `${n} étapes`,
+      lessonRead: 'Lue', lessonSteps: (n) => `${n} étapes`,
       lessonAria: (id, title, done) => `Leçon ${id} : ${title}${done ? ' (lue)' : ''}`,
       levelAria: (id, title) => `Niveau ${id} : ${title}`,
+      backToLessons: 'Retour aux leçons',
       installBtn: 'Installer doremi', installTitle: 'Installer doremi',
       installIosIntro: 'Sur iPhone et iPad, on installe doremi depuis Safari :',
       installIosSteps: ['Touche le bouton Partager', 'Choisis « Sur l’écran d’accueil ».', 'Touche « Ajouter ».'],
@@ -141,7 +142,7 @@ window.DOREMI_I18N = (() => {
       title: 'Salut, little musician !',
       intro: 'doremi est là pour t’aider à apprendre à lire les notes. Ici, rien n’est enregistré et rien n’est collecté :',
       points: [
-        'Pas de compte, pas de nom, pas de publicité.',
+        'Tu n’as pas besoin de créer un compte ni de donner ton nom, et il n’y a pas de publicité dans doremi.',
         'Tes étoiles restent seulement sur cet appareil.',
         'Le micro écoute seulement pendant les exercices, pour reconnaître ta réponse. doremi ne garde aucun son.'
       ],
@@ -323,9 +324,10 @@ window.DOREMI_I18N = (() => {
       cancel: 'Cancel', tryIt: 'Try it',
       prev: 'Back', next: 'Next', practice: (n) => `Practice: level ${n}`, nextLesson: 'Next lesson', finish: 'Finish',
       lessonEyebrow: (id, i, n) => `Lesson ${id}, step ${i} of ${n}`,
-      lessonRead: 'Done ✓', lessonSteps: (n) => `${n} steps`,
+      lessonRead: 'Done', lessonSteps: (n) => `${n} steps`,
       lessonAria: (id, title, done) => `Lesson ${id}: ${title}${done ? ' (done)' : ''}`,
       levelAria: (id, title) => `Level ${id}: ${title}`,
+      backToLessons: 'Back to lessons',
       installBtn: 'Install doremi', installTitle: 'Install doremi',
       installIosIntro: 'On iPhone and iPad, you install doremi from Safari:',
       installIosSteps: ['Tap the Share button', 'Choose “Add to Home Screen”.', 'Tap “Add”.'],
@@ -345,7 +347,7 @@ window.DOREMI_I18N = (() => {
       title: 'Hey, little musician!',
       intro: 'doremi is here to help you learn to read music. Nothing is recorded and nothing is collected:',
       points: [
-        'No account, no name, no ads.',
+        'You don’t need to create an account or give your name, and there are no ads in doremi.',
         'Your stars stay only on this device.',
         'The microphone only listens during exercises, to understand your answer. doremi keeps no sound.'
       ],
@@ -527,9 +529,10 @@ window.DOREMI_I18N = (() => {
       cancel: 'Abbrechen', tryIt: 'Los',
       prev: 'Zurück', next: 'Weiter', practice: (n) => `Üben: Level ${n}`, nextLesson: 'Nächste Lektion', finish: 'Fertig',
       lessonEyebrow: (id, i, n) => `Lektion ${id}, Schritt ${i} von ${n}`,
-      lessonRead: 'Gelesen ✓', lessonSteps: (n) => `${n} Schritte`,
+      lessonRead: 'Gelesen', lessonSteps: (n) => `${n} Schritte`,
       lessonAria: (id, title, done) => `Lektion ${id}: ${title}${done ? ' (gelesen)' : ''}`,
       levelAria: (id, title) => `Level ${id}: ${title}`,
+      backToLessons: 'Zurück zu den Lektionen',
       installBtn: 'doremi installieren', installTitle: 'doremi installieren',
       installIosIntro: 'Auf iPhone und iPad installierst du doremi über Safari:',
       installIosSteps: ['Tippe auf „Teilen“', 'Wähle „Zum Home-Bildschirm“.', 'Tippe auf „Hinzufügen“.'],
@@ -549,7 +552,7 @@ window.DOREMI_I18N = (() => {
       title: 'Hallo, little musician!',
       intro: 'doremi hilft dir, Noten lesen zu lernen. Hier wird nichts aufgenommen und nichts gesammelt:',
       points: [
-        'Kein Konto, kein Name, keine Werbung.',
+        'Du brauchst kein Konto und musst deinen Namen nicht angeben. In doremi gibt es keine Werbung.',
         'Deine Sterne bleiben nur auf diesem Gerät.',
         'Das Mikrofon hört nur während der Übungen zu, um deine Antwort zu verstehen. doremi speichert keinen Ton.'
       ],
@@ -619,5 +622,210 @@ window.DOREMI_I18N = (() => {
     }
   };
 
-  return { fr, en, de };
+  // ------------------------------------------------------------------ BAHASA INDONESIA
+  // Nama nada: solmisasi do re mi fa sol la si (Do = C).
+  const id = {
+    meta: { htmlLang: 'id', name: 'Bahasa Indonesia', speech: 'id-ID', title: 'doremi, membaca not balok dengan suara' },
+    notes: ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'],
+    voiceWords: [
+      ['do', 'doh', 'dou', 'du'],
+      ['re', 'reh', 'rei', 'ray', 'rey'],
+      ['mi', 'mie', 'mii', 'me'],
+      ['fa', 'fah', 'pa', 'va'],
+      ['sol', 'sal', 'sold', 'soul', 'sul'],
+      ['la', 'lah', 'laa'],
+      ['si', 'sih', 'see', 'ci']
+    ],
+    fillers: ['eh', 'em', 'emm', 'hmm', 'anu', 'eee'],
+    phrases: ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'],
+    clefs: {
+      sol: { label: 'Kunci G', in: 'pada kunci G' },
+      fa: { label: 'Kunci F', in: 'pada kunci F' }
+    },
+    groups: { sol: 'Kunci G', fa: 'Kunci F', both: 'Dua kunci' },
+    list: listJoin('dan'),
+    withArticle: (n) => `nada ${n}`,
+    ord: (n) => `ke-${n}`,
+    position(rel) {
+      if (rel >= 0 && rel <= 8) return rel % 2 === 0 ? `garis ke-${rel / 2 + 1}` : `spasi ke-${(rel + 1) / 2}`;
+      if (rel > 8) {
+        const k = rel - 8;
+        if (k % 2 === 0) return `garis bantu ke-${k / 2} di atas`;
+        return k === 1 ? 'tepat di atas paranada' : `di atas garis bantu ke-${(k - 1) / 2}`;
+      }
+      const k = -rel;
+      if (k % 2 === 0) return `garis bantu ke-${k / 2} di bawah`;
+      return k === 1 ? 'tepat di bawah paranada' : `di bawah garis bantu ke-${(k - 1) / 2}`;
+    },
+    middleC: ', Do tengah',
+    levels: {
+      1: { title: 'Garis', tip: 'Lima garis, dari bawah ke atas: Mi, Sol, Si, Re, Fa. Kunci G melingkari garis ke-2: itulah Sol.' },
+      2: { title: 'Spasi', tip: 'Empat spasi, dari bawah ke atas: Fa, La, Do, Mi.' },
+      3: { title: 'Seluruh paranada', tip: 'Tepat di bawah paranada: Re. Tepat di atasnya: Sol.' },
+      4: { title: 'Garis', tip: 'Lima garis, dari bawah ke atas: Sol, Si, Re, Fa, La. Dua titik kunci F mengapit garis ke-4: itulah Fa.' },
+      5: { title: 'Spasi', tip: 'Empat spasi, dari bawah ke atas: La, Do, Mi, Sol.' },
+      6: { title: 'Seluruh paranada', tip: 'Tepat di bawah paranada: Fa. Tepat di atasnya: Si.' },
+      7: { title: 'Cermin Do tengah', tip: 'Do tengah ada di garis bantu kecil di antara dua paranada. Dengan jarak yang sama dari Do, nada-nada saling bercermin: Re dan Si, Mi dan La, Fa dan Sol.' },
+      8: { title: 'Garis bantu', tip: 'Cari nada Do: 2 garis bantu di atas kunci G, 2 garis bantu di bawah kunci F. Hitung dari situ.' },
+      9: { title: 'Tantangan waktu', tip: (s, p) => `${s} detik untuk menjawab sebanyak mungkin. Setiap salah mengurangi ${p} detik.` }
+    },
+    ui: {
+      tabLessons: 'Pelajaran', tabExercises: 'Latihan', tabsAria: 'Isi',
+      heroTitle: 'Halo, little musician!',
+      heroText: 'Sebuah not muncul di paranada: sebutkan namanya dengan suara (do, re, mi, fa, sol, la, si). Mulai dari pelajaran, atau langsung ke latihan.',
+      tagline: 'Setiap bakat besar berawal dari kecil.',
+      skipNotice: 'Sudah yakin? Langsung mulai dengan kunci F, atau sentuh level yang terkunci untuk melompat ke sana.',
+      reset: 'Hapus kemajuan', resetConfirm: 'Klik sekali lagi untuk menghapus semuanya',
+      privacyLink: 'Privasi',
+      back: 'Kembali', lang: 'Bahasa',
+      voiceOn: 'Jawab dengan suara: aktif', voiceOff: 'Jawab dengan suara: nonaktif',
+      voiceNone: 'Pengenalan suara tidak tersedia di browser ini',
+      soundOn: 'Bunyi not: aktif', soundOff: 'Bunyi not: mati',
+      voiceNoticeOn: 'Mikrofon hanya mendengar selama latihan. Di Chrome, suara diproses oleh layanan online Google.',
+      voiceNoticeOff: 'Jawab dengan suara nonaktif (ikon mikrofon di atas): jawab dengan tombol atau angka 1 sampai 7.',
+      voiceNoticeNone: 'Browser ini tidak punya pengenalan suara (misalnya Firefox). Untuk bermain dengan suara, buka halaman ini di Chrome atau Safari. Di sini, kamu bisa menjawab dengan tombol.',
+      kbdVoice: 'Sebutkan nama nadanya, atau pakai tombol', kbdKeys: 'Keyboard: angka 1 sampai 7, P untuk petunjuk',
+      hint: 'Petunjuk',
+      hintText: (clefIn, line, ref) => `Patokan: ${clefIn}, garis ${line} adalah <strong>${ref}</strong>. Hitung dari situ.`,
+      level: (n) => `Level ${n}`,
+      jumpTag: 'lompat langsung',
+      eyebrow: (n, group, tag) => `Level ${n}: ${group}${tag ? ` (${tag})` : ''}`,
+      statNote: (i, n) => `Not ${i} / ${n}`,
+      statCorrect: (n) => `${n} benar`,
+      statChrono: (n) => `${n} benar`,
+      metaLocked: 'Terkunci, tapi kamu bisa melompat ke sini',
+      metaNotes: (n) => `${n} not`, metaSeconds: (n) => `${n} detik`, metaRecord: (n) => `Rekor: ${n} not`,
+      sectionDone: (d, t) => `${d} / ${t} selesai`,
+      starsAria: (n) => `${n} dari 3 bintang`,
+      lockedAria: ' (terkunci, bisa dilompati)',
+      answersAria: 'Pilih nama nadanya',
+      staffAria: (clef) => `${clef}: nada apa ini?`,
+      micListening: 'Mendengarkan: sebutkan nama nadanya', micStarting: 'Menyalakan mikrofon…', micOff: 'Mikrofon mati',
+      micRetry: 'Nyalakan ulang mikrofon',
+      micNoResponse: 'Mikrofon tidak merespons. Periksa izin mikrofon, atau jawab dengan tombol.',
+      micErrors: {
+        'not-allowed': 'Mikrofon diblokir. Izinkan mikrofon untuk situs ini, lalu sentuh di sini.',
+        'service-not-allowed': 'Pengenalan suara diblokir oleh browser. Jawab dengan tombol.',
+        'audio-capture': 'Mikrofon tidak ditemukan. Jawab dengan tombol.',
+        'network': 'Pengenalan suara butuh internet. Sentuh di sini untuk mencoba lagi.',
+        'language-not-supported': 'Bahasa Indonesia tidak tersedia untuk suara di browser ini.'
+      },
+      heard: (t) => `Terdengar: “${t}”`,
+      heardSentence: ': sebutkan nama nadanya saja',
+      heardUnknown: ': itu bukan nama nada',
+      yes: (n) => `Ya, ini ${n}.`,
+      no: (n) => `Bukan, ini <strong>${n}</strong>.`,
+      mirror: (n) => `Cermin: di sisi lain Do tengah, dengan jarak yang sama, ada ${n}.`,
+      resultPerfect: 'Sempurna, little musician!',
+      resultPassed: 'Level selesai, little musician!',
+      resultFailed: (p, t) => `Kamu perlu ${p} jawaban benar dari ${t}. Baca lagi petunjuknya dan coba sekali lagi.`,
+      validated: (list, n) => `${n > 1 ? 'Level' : 'Level'} selesai: ${list}.`,
+      jumpFailed: 'Level sebelumnya masih menunggumu, atau coba melompat lagi.',
+      unlocked: (list) => `Level baru terbuka: ${list}.`,
+      hintsUsed: (n) => `Petunjuk dipakai: ${n}.`,
+      chronoScore: (n, s) => `${n} not dalam ${s} detik`,
+      newRecord: 'Rekor baru, little musician!', currentRecord: (n) => `Rekor saat ini: ${n} not.`,
+      missedTitle: 'Not yang perlu diulang',
+      missedItem: (name, clefIn, pos, count) => `<strong>${name}</strong> ${clefIn}: ${pos}${count > 1 ? ` (${count} kali)` : ''}`,
+      retry: 'Main lagi', nextLevel: 'Level berikutnya', allLevels: 'Semua level',
+      jumpEyebrow: 'Lompat langsung',
+      jumpText: (p, t, missing) => `Sudah yakin? Mainkan level ini sekarang. Kalau kamu berhasil (${p} dari ${t}), ${missing.length > 1 ? `level ${id.list(missing)} akan dianggap selesai` : `level ${missing[0]} akan dianggap selesai`}.`,
+      jumpChrono: 'Kamu bisa langsung memainkan tantangan waktu. Ini tidak menyelesaikan level sebelumnya.',
+      cancel: 'Batal', tryIt: 'Coba',
+      prev: 'Sebelumnya', next: 'Berikutnya', practice: (n) => `Latihan: level ${n}`, nextLesson: 'Pelajaran berikutnya', finish: 'Selesai',
+      lessonEyebrow: (n, i, total) => `Pelajaran ${n}, langkah ${i} dari ${total}`,
+      lessonRead: 'Selesai dibaca', lessonSteps: (n) => `${n} langkah`,
+      lessonAria: (n, title, done) => `Pelajaran ${n}: ${title}${done ? ' (selesai dibaca)' : ''}`,
+      levelAria: (n, title) => `Level ${n}: ${title}`,
+      backToLessons: 'Kembali ke daftar pelajaran',
+      installBtn: 'Pasang doremi', installTitle: 'Pasang doremi',
+      installIosIntro: 'Di iPhone dan iPad, doremi dipasang lewat Safari:',
+      installIosSteps: ['Sentuh tombol Bagikan', 'Pilih “Tambah ke Layar Utama”.', 'Sentuh “Tambah”.'],
+      installIosVoice: 'Perhatian: di iPhone dan iPad, menjawab dengan suara mungkin tidak berfungsi di aplikasi yang sudah dipasang. Untuk bermain dengan suara, buka doremi di Safari.',
+      ok: 'Mengerti', close: 'Tutup',
+      voiceNoticeIosApp: 'Di aplikasi yang dipasang di iPhone atau iPad, suara tidak tersedia. Untuk bermain dengan suara, buka doremi di Safari. Di sini, jawab dengan tombol.',
+      feedbackLink: 'Beri masukan', feedbackTitle: 'Beri tahu pendapatmu',
+      feedbackText: 'Punya ide, menemukan kesalahan, atau ada nada yang tidak dikenali? Masukanmu membantu membuat doremi lebih baik.',
+      feedbackSafety: 'Minta bantuan orang dewasa. Jangan tulis nama, alamat, atau nomor teleponmu.',
+      feedbackOutside: 'Formulir dan e-mail bukan bagian dari doremi: yang kamu tulis di sana dikelola oleh layanan tersebut.',
+      feedbackForm: 'Buka formulir', feedbackEmail: 'Tulis e-mail',
+      feedbackSubject: 'doremi: masukan',
+      feedbackBody: (v) => `Yang sudah bagus:\n\n\nYang tidak berfungsi:\n\n\nIde:\n\n\n(doremi ${v}, Bahasa Indonesia)`
+    },
+    privacy: {
+      eyebrow: 'Selamat datang di doremi',
+      title: 'Halo, little musician!',
+      intro: 'doremi ada untuk membantumu belajar membaca not. Di sini tidak ada yang direkam dan tidak ada data yang dikumpulkan:',
+      points: [
+        'Kamu tidak perlu membuat akun atau memberikan namamu, dan tidak ada iklan di doremi.',
+        'Bintangmu hanya tersimpan di perangkat ini.',
+        'Mikrofon hanya mendengar selama latihan, untuk mengenali jawabanmu. doremi tidak menyimpan suara apa pun.'
+      ],
+      parentsTitle: 'Untuk orang tua dan guru',
+      parents: [
+        'doremi tidak punya server, akun, cookie, atau alat statistik. Kemajuan disimpan di browser (penyimpanan lokal) dan bisa dihapus dengan “Hapus kemajuan”.',
+        'Pengenalan suara disediakan oleh browser, bukan oleh doremi. Di Chrome, suara dikirim ke layanan online Google untuk diubah menjadi teks; di Safari, suara bisa melewati layanan Apple. Untuk menghindarinya, matikan suara (ikon mikrofon): anak lalu menjawab dengan tombol.',
+        'Situs ini dihosting di GitHub Pages: seperti situs web lain, penyedia hosting menerima alamat IP pengunjung.',
+        'Setelah dipasang, aplikasi hanya menyimpan file miliknya sendiri di perangkat, agar bisa dipakai tanpa internet (suara di Chrome tetap butuh internet).'
+      ],
+      parentsFeedback: 'Tombol “Beri masukan” membuka formulir atau e-mail di luar doremi: yang ditulis di sana dikelola oleh layanan tersebut. Mohon dampingi anak dan jangan menulis data pribadi.',
+      langLabel: 'Pilih bahasamu',
+      ok: 'Ayo mulai!'
+    },
+    fig: {
+      midC: 'Do tengah', line: 'garis', space: 'spasi', leftHand: 'Tangan kiri', rightHand: 'Tangan kanan',
+      capG: 'G menjadi kunci G', capF: 'F menjadi kunci F',
+      capLowG: 'Kunci G: 4 garis bantu', capLowF: 'Kunci F: di dalam paranada'
+    },
+    lessons: {
+      1: {
+        title: 'Apa gunanya kunci?',
+        slides: [
+          { title: 'Paranada tanpa kunci', body: '<p>Paranada terdiri dari <strong>5 garis</strong> dan <strong>4 spasi</strong> (ruang di antara garis). Not diletakkan di atas garis atau di dalam spasi.</p><p>Tapi tanpa kunci, kita tidak tahu not mana ada di mana. Not ini bisa saja nada apa pun.</p>' },
+          { title: 'Kunci memberi patokan', body: '<p>Kunci diletakkan di awal paranada. Kunci memberi nama pada <strong>satu garis saja</strong>.</p><p>Setelah itu, kita menghitung: garis, spasi, garis… setiap posisi adalah nada berikutnya. Do, re, mi, fa, sol, la, si, lalu do lagi.</p>' },
+          { title: 'Huruf yang menjadi gambar', body: '<p>Pada Abad Pertengahan (abad ke-11), orang menulis sebuah <strong>huruf</strong> di awal garis untuk menunjukkan nada di garis itu. Lama-kelamaan huruf itu menjadi gambar: <strong>G</strong> menjadi kunci G, <strong>F</strong> menjadi kunci F (dan C menjadi kunci C).</p><p>Itulah sebabnya nada juga punya nama huruf: C D E F G A B sama dengan do re mi fa sol la si.</p>' }
+        ]
+      },
+      2: {
+        title: 'Kunci G',
+        slides: [
+          { title: 'Garis Sol', body: '<p>Kunci G melingkari <strong>garis ke-2</strong> (garis selalu dihitung <strong>dari bawah ke atas</strong>).</p><p>Not di garis ini adalah <strong>Sol</strong>. Itulah patokan pertamamu.</p>' },
+          { title: 'Garis: Mi, Sol, Si, Re, Fa', body: '<p>Dari bawah ke atas, kelima garis adalah: <strong>Mi, Sol, Si, Re, Fa</strong>.</p><p>Dari satu garis ke garis berikutnya, kita melewati satu nada: Mi (fa) Sol (la) Si…</p>' },
+          { title: 'Spasi: Fa, La, Do, Mi', body: '<p>Dari bawah ke atas, keempat spasi adalah: <strong>Fa, La, Do, Mi</strong>.</p><p>Do di spasi ke-3 adalah patokan yang bagus: ingat baik-baik.</p>' },
+          { title: 'Untuk nada tinggi', body: '<p>Kunci G dipakai untuk nada <strong>sedang dan tinggi</strong>: tangan kanan di piano, suara perempuan dan anak-anak, biola, seruling.</p><p>Tepat di bawah paranada: Re. Tepat di atasnya: Sol.</p>' }
+        ]
+      },
+      3: {
+        title: 'Kunci F: kenapa ada?',
+        slides: [
+          { title: 'Masalah nada rendah', body: '<p>Ini <strong>Do yang sama</strong>, ditulis dua kali. Pada kunci G, nada rendah jatuh jauh ke bawah: perlu banyak <strong>garis bantu</strong>, dan itu sulit dibaca.</p><p>Kunci F memindahkan paranada ke bawah. Nada rendah muat di dalam 5 garis.</p>' },
+          { title: 'Kunci yang lebih tua', body: '<p>Kunci F tidak ditambahkan sesudah kunci G: kunci F justru <strong>lebih tua</strong>. Pada Abad Pertengahan, orang terutama memakai kunci C, lalu berganti ke kunci F kalau melodinya turun terlalu rendah. Kunci G datang belakangan.</p><p>Sekarang, kunci F dipakai untuk <strong>tangan kiri di piano</strong>, suara laki-laki yang rendah, cello, bassoon, dan kontrabas.</p>' },
+          { title: 'Garis Fa', body: '<p>Dua titik kunci F mengapit <strong>garis ke-4</strong> (dihitung dari bawah).</p><p>Not di garis ini adalah <strong>Fa</strong>. Itulah patokan kunci F.</p>' },
+          { title: 'Garis: Sol, Si, Re, Fa, La', body: '<p>Dari bawah ke atas, kelima garis adalah: <strong>Sol, Si, Re, Fa, La</strong>.</p>' },
+          { title: 'Spasi: La, Do, Mi, Sol', body: '<p>Dari bawah ke atas, keempat spasi adalah: <strong>La, Do, Mi, Sol</strong>.</p><p>Do di spasi ke-2 adalah patokan yang bagus.</p>' }
+        ]
+      },
+      4: {
+        title: 'Cermin dan kedua tanganmu',
+        slides: [
+          { title: 'Dua paranada, satu Do di tengah', body: '<p>Di piano, kita membaca dua paranada sekaligus: kunci G di atas, kunci F di bawah.</p><p>Di antara keduanya ada satu garis kecil: <strong>Do tengah</strong>. Do ini milik kedua paranada. (Nama lengkapnya C4.)</p>' },
+          { title: 'Kedua patokan simetris', body: '<p>Mulai dari Do tengah dan naik 5 nada: Do, Re, Mi, Fa, <strong>Sol</strong>. Kamu sampai di garis kunci G.</p><p>Mulai dari Do tengah dan turun 5 nada: Do, Si, La, Sol, <strong>Fa</strong>. Kamu sampai di garis kunci F.</p><p>Kedua kunci adalah <strong>bayangan cermin</strong> satu sama lain, di kiri dan kanan Do.</p>' },
+          { title: 'Tangan kanan, tangan kiri', body: '<p>Letakkan <strong>kedua ibu jarimu</strong> di Do tengah.</p><p><strong>Tangan kanan</strong> (kunci G): jari-jarimu naik Do, Re, Mi, Fa, Sol. Kelingkingmu jatuh di <strong>Sol</strong>.</p><p><strong>Tangan kiri</strong> (kunci F): jari-jarimu turun Do, Si, La, Sol, Fa. Kelingkingmu jatuh di <strong>Fa</strong>.</p><p>Kedua tanganmu saling bercermin, sama seperti kedua kunci.</p>' },
+          { title: 'Pasangan cermin', body: '<p>Dengan jarak yang sama dari Do tengah, di atas dan di bawah: <strong>Re dan Si</strong>, <strong>Mi dan La</strong>, <strong>Fa dan Sol</strong>.</p><table class="mirror-table"><thead><tr><th></th><th>Kunci G<br><small>dari bawah ke atas</small></th><th>Kunci F<br><small>dari atas ke bawah</small></th></tr></thead><tbody><tr><th>Garis</th><td>Mi Sol Si Re Fa</td><td>La Fa Re Si Sol</td></tr><tr><th>Spasi</th><td>Fa La Do Mi</td><td>Sol Mi Do La</td></tr></tbody></table>' }
+        ]
+      },
+      5: {
+        title: 'Patokan: temukan Do',
+        slides: [
+          { title: 'Mulai dari patokan', body: '<p>Kamu tidak perlu menghafal setiap not. Ingat beberapa <strong>patokan yang pasti</strong>, lalu hitung dari situ.</p><p>Patokan terbaik: <strong>Do</strong>. Inilah 5 Do yang perlu kamu kenal, dari rendah ke tinggi.</p>' },
+          { title: '5 Do', body: '<ol class="slide-list"><li><strong>Do rendah</strong>: 2 garis bantu di bawah kunci F.</li><li><strong>Do pada kunci F</strong>: spasi ke-2.</li><li><strong>Do tengah</strong>: 1 garis bantu, di antara dua paranada.</li><li><strong>Do pada kunci G</strong>: spasi ke-3.</li><li><strong>Do tinggi</strong>: 2 garis bantu di atas kunci G.</li></ol>' },
+          { title: 'Aturan oktaf', body: '<p>Dari satu Do ke Do berikutnya (satu <strong>oktaf</strong>), posisinya selalu berpindah dari garis ke spasi, atau sebaliknya.</p><p>Ini berlaku untuk semua not: kalau sebuah Do ada di garis, Do di atasnya ada di spasi.</p>' },
+          { title: 'Hitung dari Do', body: '<p>Cari Do yang paling dekat, lalu hitung satu nada demi satu nada. Naik: Do, Re, Mi… Turun: Do, Si, La…</p><p>Di sini: Do, Si, <strong>La</strong>. Setiap not berjarak <strong>paling banyak 3 langkah</strong> dari sebuah Do. Garis kunci (Sol, Fa) adalah patokan tambahan.</p>' },
+          { title: 'Lompat dari garis ke garis', body: '<p>Supaya lebih cepat: dari satu garis ke garis berikutnya, kita melewati satu nada.</p><p>Dari Do tengah: <strong>Do, Mi, Sol, Si, Re, Fa</strong>. Sama juga dari satu spasi ke spasi berikutnya.</p>' }
+        ]
+      }
+    }
+  };
+
+  return { fr, en, de, id };
 })();

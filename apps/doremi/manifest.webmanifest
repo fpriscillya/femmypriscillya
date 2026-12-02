@@ -1,7 +1,7 @@
 {
   "name": "doremi",
   "short_name": "doremi",
-  "description": "Apprendre à lire les notes à voix haute, en clé de sol et en clé de fa. Français, English, Deutsch.",
+  "description": "Apprendre à lire les notes à voix haute, en clé de sol et en clé de fa. Français, English, Deutsch, Bahasa Indonesia.",
   "lang": "fr",
   "dir": "ltr",
   "id": "./",

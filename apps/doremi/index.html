@@ -97,9 +97,10 @@
         <h3 id="slide-title" class="slide-title"></h3>
         <div id="slide-body" class="slide-body"></div>
       </article>
-      <div class="lesson-nav">
+      <div id="lesson-nav" class="lesson-nav">
         <button id="btn-prev-slide" class="chunky-btn secondary" type="button"></button>
         <button id="btn-next-slide" class="chunky-btn primary" type="button"></button>
+        <button id="btn-lessons-menu" class="chunky-btn secondary" type="button" hidden></button>
       </div>
     </section>
 
@@ -212,14 +213,14 @@
         <div id="privacy-langs" class="privacy-langs" role="group"></div>
       </div>
       <p id="privacy-eyebrow" class="eyebrow"></p>
-      <h3 id="privacy-title" class="privacy-title"></h3>
+      <h3 id="privacy-title" class="privacy-title" tabindex="-1" autofocus></h3>
       <p id="privacy-intro" class="privacy-intro"></p>
       <ul id="privacy-points" class="privacy-points"></ul>
       <details class="privacy-parents">
         <summary id="privacy-parents-title"></summary>
         <div id="privacy-parents"></div>
       </details>
-      <button id="privacy-ok" class="chunky-btn primary privacy-ok" value="ok" autofocus></button>
+      <button id="privacy-ok" class="chunky-btn primary privacy-ok" value="ok"></button>
     </form>
   </dialog>
 </body>

@@ -1,5 +1,5 @@
 /* doremi : lire les notes à voix haute (clé de sol et clé de fa)
- * Jeu sans dépendance. Textes dans i18n.js (français, anglais, allemand).
+ * Jeu sans dépendance. Textes dans i18n.js (français, anglais, allemand, indonésien).
  * On répond en disant le nom de la note (reconnaissance vocale du navigateur) ou avec les boutons.
  * Les notes sont repérées par un « degré » diatonique : degré = octave * 7 + index (Do = 0 ... Si = 6).
  * Le Do central (Do3 en notation française, C4 en notation anglaise) vaut 28.
@@ -16,8 +16,8 @@
 
   // ---------- Langues ----------
   const I18N = window.DOREMI_I18N;
-  const LANGS = ['fr', 'en', 'de'];
-  const HINT_KEYS = { fr: 'i', en: 'h', de: 't' };
+  const LANGS = ['fr', 'en', 'de', 'id'];
+  const HINT_KEYS = { fr: 'i', en: 'h', de: 't', id: 'p' };   // touche « indice »
 
   // ---------- Constantes ----------
   const SEMITONES = [0, 2, 4, 5, 7, 9, 11];
@@ -27,6 +27,9 @@
   const CHRONO_SECONDS = 60;
   const CHRONO_PENALTY = 2;         // secondes perdues par erreur
   const STORAGE_KEY = 'lecture-notes-fr-v1';
+  // Numéro de la fenêtre de confidentialité : l'augmenter quand son texte change,
+  // pour qu'elle s'affiche de nouveau une fois chez tout le monde.
+  const PRIVACY_VERSION = 2;
 
   // bottom : degré de la ligne du bas ; refLine / refStep : ligne repère de la clé
   const CLEFS = {
@@ -67,7 +70,8 @@
   const saveProgress = () => storage.save(progress);
 
   function detectLang() {
-    const l = (navigator.language || '').slice(0, 2).toLowerCase();
+    let l = (navigator.language || '').slice(0, 2).toLowerCase();
+    if (l === 'in') l = 'id';   // ancien code de l'indonésien
     return LANGS.includes(l) ? l : 'en';
   }
   let lang = LANGS.includes(progress.lang) ? progress.lang : detectLang();
@@ -436,7 +440,8 @@
     panelLessons: $('panel-lessons'), panelExercises: $('panel-exercises'), lessonList: $('lesson-list'),
     lessonEyebrow: $('lesson-eyebrow'), lessonTitle: $('lesson-title'), lessonDots: $('lesson-dots'),
     lessonFigure: $('lesson-figure'), slideTitle: $('slide-title'), slideBody: $('slide-body'),
-    btnPrevSlide: $('btn-prev-slide'), btnNextSlide: $('btn-next-slide'),
+    btnPrevSlide: $('btn-prev-slide'), btnNextSlide: $('btn-next-slide'), btnLessonsMenu: $('btn-lessons-menu'),
+    lessonNav: $('lesson-nav'),
     jumpDialog: $('jump-dialog'), jumpTitle: $('jump-title'), jumpText: $('jump-text'),
     privacyDialog: $('privacy-dialog'), privacyLangs: $('privacy-langs'), privacyEyebrow: $('privacy-eyebrow'),
     privacyTitle: $('privacy-title'), privacyIntro: $('privacy-intro'), privacyPoints: $('privacy-points'),
@@ -492,6 +497,9 @@
   function flagSVG(code) {
     if (code === 'fr') {
       return '<svg viewBox="0 0 3 2" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#FFFFFF"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>';
+    }
+    if (code === 'id') {
+      return '<svg viewBox="0 0 3 2" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="3" height="1" fill="#E70011"/><rect y="1" width="3" height="1" fill="#FFFFFF"/></svg>';
     }
     if (code === 'de') {
       return '<svg viewBox="0 0 5 3" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="5" height="1" fill="#000000"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg>';
@@ -850,6 +858,11 @@
     else if (nextLesson) dom.btnNextSlide.textContent = U().nextLesson;
     else dom.btnNextSlide.textContent = U().finish;
 
+    // Dernière étape : bouton principal en haut, puis « Précédent » et « Retour aux leçons »
+    dom.lessonNav.classList.toggle('is-last', last);
+    dom.btnLessonsMenu.hidden = !last;
+    dom.btnLessonsMenu.textContent = U().backToLessons;
+
     if (last && !progress.lessons[L.id]) {
       progress.lessons[L.id] = true;
       saveProgress();
@@ -889,7 +902,7 @@
       const title = lessonText(L).title;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'level-card lesson-card-btn';
+      btn.className = 'level-card lesson-card-btn' + (done ? ' is-done' : '');   // leçon lue : carte colorée
       btn.dataset.color = L.color;
       btn.innerHTML = `
         <span class="level-badge">${L.id}</span>
@@ -904,6 +917,11 @@
   }
 
   dom.btnNextSlide.addEventListener('click', nextSlide);
+  dom.btnLessonsMenu.addEventListener('click', () => {
+    progress.tab = 'lessons';
+    saveProgress();
+    goHome();
+  });
   dom.btnPrevSlide.addEventListener('click', prevSlide);
 
   // ----- Onglets Leçons / Exercices -----
@@ -1272,8 +1290,8 @@
   }
 
   dom.privacyDialog.addEventListener('close', () => {
-    if (!progress.privacySeen) {
-      progress.privacySeen = true;
+    if (progress.privacySeen !== PRIVACY_VERSION) {
+      progress.privacySeen = PRIVACY_VERSION;
       saveProgress();
     }
   });
@@ -1564,5 +1582,6 @@
   setTab(currentTab());
   showScreen('home');
   updateInstallButton();
-  if (!progress.privacySeen) openPrivacy();
+  // Affichée à la première visite, puis de nouveau quand le texte change (PRIVACY_VERSION)
+  if (progress.privacySeen !== PRIVACY_VERSION) openPrivacy();
 })();
